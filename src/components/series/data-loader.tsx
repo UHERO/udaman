@@ -7,7 +7,11 @@ import type { DeleteByMode } from "@catalog/collections/series-collection";
 import type { SerializedLoader } from "@catalog/models/loader";
 import Series from "@catalog/models/series";
 import type { Universe } from "@catalog/types/shared";
-import { formatHstTimestamp, formatRuntime } from "@catalog/utils/time";
+import {
+  ageCodeFromDays,
+  formatHstTimestamp,
+  formatRuntime,
+} from "@catalog/utils/time";
 import { Clock10, ClockPlus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -785,10 +789,16 @@ const LagLimitControl = ({ loader }: { loader: SerializedLoader }) => {
         variant="link"
         size="sm"
         className={cn("h-6", !loader.maxLagDays && "text-primary/60")}
-        title="Notify when this loader's newest data is more than this many days past its period end"
+        title={
+          loader.maxLagDays
+            ? `Notify when this loader's newest data is more than ${loader.maxLagDays} days past its period end`
+            : "Notify when this loader's newest data is more than this many days past its period end"
+        }
         onClick={toggle}
       >
-        {loader.maxLagDays ? `lag limit: ${loader.maxLagDays}d` : "lag limit"}
+        {loader.maxLagDays
+          ? `lag limit: ${ageCodeFromDays(loader.maxLagDays)}`
+          : "lag limit"}
       </Button>
       {editing && (
         <form onSubmit={handleSubmit} className="flex items-center gap-1">
