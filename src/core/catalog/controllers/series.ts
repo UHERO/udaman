@@ -11,6 +11,7 @@ import type {
 } from "@catalog/collections/series-collection";
 import Series from "@catalog/models/series";
 import EvalExecutor from "@catalog/utils/eval-executor";
+import { isoDate } from "@catalog/utils/time";
 
 import { logControllerCall } from "@/core/observability/app-events";
 import { createLogger } from "@/core/observability/logger";
@@ -20,6 +21,7 @@ import type {
   AnalyzeResult,
   CompareResult,
   CompareSeriesEntry,
+  DataPoint,
   Universe,
 } from "../types/shared";
 
@@ -52,6 +54,29 @@ export async function getSeries({
   return { data, offset, limit };
 }
 
+/**
+ * Adds period-over-period % change to the table rows, using the same
+ * Series.pop() the analyzer uses (frequency-aware, so a gap yields no value
+ * instead of a change across the gap).
+ */
+function withPop(
+  dataPoints: DataPoint[],
+  frequency: string | null | undefined,
+): DataPoint[] {
+  const series = new Series({ name: "pop" });
+  series.frequency = frequency ?? null;
+  series.data = new Map(
+    dataPoints
+      .filter((dp) => dp.value != null)
+      .map((dp) => [isoDate(dp.date), Number(dp.value)]),
+  );
+  const pop = series.pop().data;
+  return dataPoints.map((dp) => ({
+    ...dp,
+    pop: pop.get(isoDate(dp.date)) ?? null,
+  }));
+}
+
 export async function getSeriesById({ id }: { id: number }) {
   logControllerCall("series", "getSeriesById", { id });
   log.info({ id }, "fetching series by id");
@@ -75,7 +100,7 @@ export async function getSeriesById({ id }: { id: number }) {
   return {
     data: {
       aliases: aliases.map((d) => d.toJSON()),
-      dataPoints: dataPoints,
+      dataPoints: withPop(dataPoints, metadata.xs_frequency),
       loaders: loaders.map((d) => d.toJSON()),
       measurement: measurement,
       metadata: metadata,
