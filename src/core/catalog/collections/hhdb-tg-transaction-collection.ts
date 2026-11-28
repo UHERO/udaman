@@ -53,12 +53,10 @@ export function buildTgTransactionListSql(params: HhdbListParams) {
     qp.push(`${term}%`);
   }
 
-  // InnoDB secondary indexes are ordered (col, PK), so `col, id` is served
-  // straight from the index and keeps pagination stable across equal values.
-  const orderBy =
-    sortCol === "id"
-      ? `${q("id")} ${sortDir}`
-      : `${q(sortCol)} ${sortDir}, ${q("id")} ${sortDir}`;
+  // InnoDB secondary indexes are ordered (col, PK), so `col, row_id` is
+  // served straight from the index and keeps pagination stable across equal
+  // values. TG's `id` is no longer unique, so it is not a valid tie-break.
+  const orderBy = `${q(sortCol)} ${sortDir}, ${q("row_id")} ${sortDir}`;
 
   return {
     countSql: `SELECT COUNT(*) AS cnt FROM ${TABLE}${where}`,

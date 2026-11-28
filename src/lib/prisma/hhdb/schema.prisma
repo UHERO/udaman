@@ -1178,7 +1178,8 @@ model scraper_heartbeats {
 }
 
 model tg_transactions {
-  id                         Int       @id
+  row_id                     BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  id                         Int
   taxKey                     String?   @db.VarChar(13)
   tmk                        String?   @db.VarChar(18)
   recDate                    DateTime? @db.Date
@@ -1227,7 +1228,9 @@ model tg_transactions {
   propertyArea               String?   @db.VarChar(50)
   mortgageType               String?   @db.VarChar(100)
   maturityDate               DateTime? @db.Date
+  row_hash                   String?   @db.Char(32)
 
+  @@index([id], map: "id")
   @@index([mailingState], map: "idx_mailing_state")
   @@index([mailingZipCode], map: "idx_mailing_zip")
   @@index([neighborhood], map: "idx_neighborhood")

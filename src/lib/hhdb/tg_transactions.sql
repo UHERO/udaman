@@ -6,14 +6,22 @@
 -- collection, the list view) uses them verbatim.
 --
 -- Mirrors SHOW CREATE TABLE on the remote as of 2026-09-22 (after that day's
--- reload). If the loader recreates the table, re-apply the KEYs below that it
+-- reload), plus the 2026-11-27 surrogate-key change
+-- (migrations/2026-11-27-tg-transactions-row-id.sql): TG renumbered its ids
+-- without notice, so `id` is no longer unique or trusted as a key. `row_id` is
+-- our own AUTO_INCREMENT primary key, `id` keeps a plain (non-unique) index,
+-- and `row_hash` (MD5 of the record, set by the fetch script) is what that
+-- script dedupes on. If the loader recreates the table, re-apply the KEYs below that it
 -- does not know about — 2026-09-22 it rebuilt idx_tg_out_of_state with only
 -- three of its five columns and the Transactions > Exploration page timed out.
 --
 -- The read model (src/core/catalog/models/hhdb-tg-transaction.ts) lists the
 -- same columns in the same order; tg-transactions-ddl.test.ts keeps them equal.
 
+DROP TABLE IF EXISTS tg_transactions;
+
 CREATE TABLE IF NOT EXISTS `tg_transactions` (
+  `row_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `id` INT NOT NULL,
   `taxKey` VARCHAR(13) NULL,
   `tmk` VARCHAR(18) NULL,
@@ -63,7 +71,10 @@ CREATE TABLE IF NOT EXISTS `tg_transactions` (
   `propertyArea` VARCHAR(50) NULL,
   `mortgageType` VARCHAR(100) NULL,
   `maturityDate` DATE NULL,
-  PRIMARY KEY (`id`),
+  `row_hash` CHAR(32) NULL DEFAULT NULL,
+  PRIMARY KEY (`row_id`),
+  -- TG's id: not unique since the renumbering, kept indexed for lookups.
+  INDEX `id` (`id`),
   -- Single-column indexes: the list view's sort / prefix-search whitelist
   -- (TG_SORTABLE_COLUMNS in the read model).
   INDEX `idx_taxKey` (`taxKey`),

@@ -24,13 +24,13 @@ function bareIdentifiers(sql: string): string[] {
 }
 
 describe("buildTgTransactionListSql", () => {
-  test("defaults to most recently recorded first with an id tie-break", () => {
+  test("defaults to most recently recorded first with a row_id tie-break", () => {
     const { rowsSql, rowsParams, filtered } = buildTgTransactionListSql({
       page: 3,
       limit: 25,
     });
     expect(rowsSql).toContain(
-      "ORDER BY `recDate` DESC, `id` DESC LIMIT ? OFFSET ?",
+      "ORDER BY `recDate` DESC, `row_id` DESC LIMIT ? OFFSET ?",
     );
     expect(rowsParams).toEqual([25, 50]);
     expect(filtered).toBe(false);
@@ -47,7 +47,7 @@ describe("buildTgTransactionListSql", () => {
     for (const col of TG_TRANSACTION_COLUMN_NAMES) {
       expect(rowsSql).toContain(`\`${col}\``);
     }
-    expect(rowsSql).toContain("ORDER BY `tmk` ASC, `id` ASC");
+    expect(rowsSql).toContain("ORDER BY `tmk` ASC, `row_id` ASC");
     expect(bareIdentifiers(rowsSql)).toEqual([]);
     expect(bareIdentifiers(countSql)).toEqual([]);
   });

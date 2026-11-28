@@ -63,20 +63,31 @@ describe("tg_transactions.sql", () => {
         spec.kind === "date"
           ? /^DATE\b/
           : spec.kind === "text"
-            ? /^VARCHAR\(\d+\)/
+            ? /^(VAR)?CHAR\(\d+\)/
             : /^(INT|BIGINT)\b/;
       expect(`${spec.column}: ${type} → ${expected.test(type)}`).toBe(
         `${spec.column}: ${type} → true`,
       );
     }
+    expect(columns.get("row_id")).toBe(
+      "BIGINT UNSIGNED NOT NULL AUTO_INCREMENT",
+    );
     expect(columns.get("id")).toBe("INT NOT NULL");
+    expect(columns.get("row_hash")).toBe("CHAR(32) NULL DEFAULT NULL");
+  });
+
+  test("row_id is the primary key and TG's id is a plain index", () => {
+    // TG renumbered ids without notice (2026-11), so id is not unique.
+    expect(statement).toMatch(/PRIMARY KEY \(`row_id`\)/);
+    expect(statement).not.toMatch(/UNIQUE[^,]*`id`/);
+    expect(indexes.get("id")).toEqual(["id"]);
   });
 
   test("every sortable / searchable column has a single-column index", () => {
     const singles = new Set(
       [...indexes.values()].filter((c) => c.length === 1).map((c) => c[0]),
     );
-    singles.add("id");
+    singles.add("row_id");
     for (const col of TG_SORTABLE_COLUMNS) {
       expect(`${col}: ${singles.has(col)}`).toBe(`${col}: true`);
     }
