@@ -308,6 +308,23 @@ describe("label rules", () => {
     );
     expect(matchItem("Refunds", "collec", "collections", "")).toBeNull();
     expect(matchItem("SUB-TOTAL", "ge", "base")).toBe("subtotal");
+    // FY27 (2026-07 on) renamed five GE activity rows; same rows, same items
+    for (const [was, now, item] of [
+      ["Services", "Services Including Professional", "services"],
+      [
+        "Theater, Amuse., Radio, etc.",
+        "Theater, Amusement and Broadcasting",
+        "theater",
+      ],
+      ["Hotel Rentals", "Transient Accommodations Rentals", "hotel_rentals"],
+      ["Insurance Solicitors", "Insurance Commissions", "insurance_solicitors"],
+      ["Services (Wholesale)", "Wholesale Services", "services_wholesale"],
+    ]) {
+      expect(matchItem(was, "ge", "collections")).toBe(item);
+      expect(matchItem(now, "ge", "collections")).toBe(item);
+    }
+    // the unrelated 4% "Commissions" row keeps its own item
+    expect(matchItem("Commissions", "ge", "base")).toBe("commissions");
     // DOTAX's 2006-01 typo is the same fund
     for (const label of [
       "Domestic Violence/Child Abuse and Neglect Funds",

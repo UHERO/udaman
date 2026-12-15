@@ -51,6 +51,8 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.14.26",
+    "@ui-sdk/core": "^0.1.0-beta.17",
+    "@ui-sdk/react": "^0.1.0-beta.17",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.81.5",
     "class-variance-authority": "^0.7.1",
