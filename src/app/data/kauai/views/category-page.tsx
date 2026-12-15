@@ -6,7 +6,8 @@ import { getCategory, resolveFreq } from "../lib/categories";
 import { loadCategoryData } from "../lib/data";
 
 /**
- * Shared body of /data/kauai (Major Indicators) and /data/kauai/<category>.
+ * Shared body of the category pages, /data/kauai/<category> (the root is the
+ * Lowell Recovery tab, ../page.tsx).
  * Data is fetched on the server for the requested frequency only; a freq
  * switch is a navigation (?freq=q), so the client never holds more than one.
  */
