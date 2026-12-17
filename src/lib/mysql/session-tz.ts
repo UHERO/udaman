@@ -41,9 +41,11 @@ export function withSessionTzStrings(
   if (DML.test(strings[0] ?? "")) {
     const cooked = [withSessionTz(strings[0]), ...strings.slice(1)];
     const raw = [withSessionTz(strings.raw[0]), ...strings.raw.slice(1)];
-    out = Object.freeze(
-      Object.assign(cooked, { raw: Object.freeze(raw) }),
-    ) as unknown as TemplateStringsArray;
+    // `raw` must be non-enumerable, as on a real template object: Bun 1.5's
+    // sql tag rejects anything else ("has an enumerable 'raw' property, so
+    // it is not a template object"). Object.assign would make it enumerable.
+    Object.defineProperty(cooked, "raw", { value: Object.freeze(raw) });
+    out = Object.freeze(cooked) as unknown as TemplateStringsArray;
   }
   taggedCache.set(strings, out);
   return out;

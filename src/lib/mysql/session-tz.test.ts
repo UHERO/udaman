@@ -40,6 +40,8 @@ describe("session time zone override", () => {
       "",
     ]);
     expect(a.raw[0]).toStartWith(SESSION_TZ_PREFIX);
+    // Bun 1.5's sql tag throws on an enumerable `raw`.
+    expect(Object.getOwnPropertyDescriptor(a, "raw")?.enumerable).toBe(false);
     expect(withSessionTzStrings(site())).toBe(a);
     const ddl = tag`CREATE TABLE x (a INT)`;
     expect(withSessionTzStrings(ddl)).toBe(ddl);
