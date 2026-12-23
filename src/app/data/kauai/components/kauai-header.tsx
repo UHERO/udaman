@@ -15,12 +15,18 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-import { CATEGORIES, DEFAULT_CATEGORY } from "../lib/categories";
+import { CATEGORIES } from "../lib/categories";
 
 export const KAUAI_BASE = "/data/kauai";
 
 export const categoryHref = (slug: string) =>
-  slug === DEFAULT_CATEGORY.slug ? KAUAI_BASE : `${KAUAI_BASE}/${slug}`;
+  slug ? `${KAUAI_BASE}/${slug}` : KAUAI_BASE;
+
+/** Tabs: Lowell Recovery at the dashboard root, then the category pages. */
+const TABS = [
+  { slug: "", title: "Lowell Recovery" },
+  ...CATEGORIES.map(({ slug, title }) => ({ slug, title })),
+];
 
 /**
  * White masthead (old header + nav bar), two columns: title over the
@@ -31,7 +37,7 @@ export const categoryHref = (slug: string) =>
 export function KauaiHeader() {
   const pathname = usePathname();
   const active =
-    CATEGORIES.find((c) => pathname.endsWith(`/${c.slug}`)) ?? DEFAULT_CATEGORY;
+    TABS.find((t) => t.slug && pathname.endsWith(`/${t.slug}`)) ?? TABS[0];
 
   return (
     <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
@@ -50,7 +56,7 @@ export function KauaiHeader() {
               aria-label="Dashboard sections"
               className="-ml-3 flex min-w-0 overflow-x-auto"
             >
-              {CATEGORIES.map((c) => (
+              {TABS.map((c) => (
                 <Link
                   key={c.slug}
                   href={categoryHref(c.slug)}
@@ -106,6 +112,11 @@ function AboutDialog() {
           </DialogDescription>
         </DialogHeader>
         <ul className="text-foreground list-disc space-y-2 pl-5 text-sm">
+          <li>
+            <b>Lowell Recovery.</b> The latest weekly and monthly readings since
+            Hurricane Lowell, each compared with the same period a year earlier.
+            The other tabs work as described below.
+          </li>
           <li>
             <b>Main chart.</b> The selected indicator&rsquo;s level (line, right
             axis) with its change from a year earlier (bars, left axis). Drag

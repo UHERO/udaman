@@ -164,6 +164,8 @@ type DataPointsSelection = Pick<
 type CalculatedFields = {
   yoy: number | null;
   ytd: number | null;
+  /** Period-over-period % change, from Series.pop(); filled in by the controller. */
+  pop?: number | null;
   lvl_change: number | null;
   color: string;
 };

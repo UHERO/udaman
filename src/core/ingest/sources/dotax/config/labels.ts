@@ -87,24 +87,24 @@ collec,county_revenue,*,"^(Trans\. Accomm\. Tax|Transient Accommodations? Tax)$"
 collec,county_revenue,*,"^\(?(OTHER\)? )?COUNTY REVENUE TOTAL$",county_revenue_total
 collec,grand_total,*,"^TOTAL$",grand_total
 ge,*,*,"^Retailing$",retailing
-ge,*,*,"^Services$",services
+ge,*,*,"^Services( Including Professional)?$",services
 ge,*,*,"^Contracting$",contracting
-ge,*,*,"^Theater, Amuse\., Radio, etc\.$",theater
+ge,*,*,"^Theater, Amuse(\., Radio, etc\.|ment and Broadcasting)$",theater
 ge,*,*,"^Interest (&|and) All Others$",interest_all_others
 ge,*,*,"^Interest$",interest
 ge,*,*,"^All Others \(4%\)$",all_others_4
 ge,*,*,"^Commissions$",commissions
-ge,*,*,"^Hotel Rentals$",hotel_rentals
+ge,*,*,"^(Hotel|Transient Accommodations) Rentals$",hotel_rentals
 ge,*,*,"^All Other Rentals$",other_rentals
 ge,*,*,"^Use \(4%\)$",use_4
-ge,*,*,"^Insurance Solicitors$",insurance_solicitors
+ge,*,*,"^Insurance (Solicitors|Commissions)$",insurance_solicitors
 ge,*,*,"^Sugar Processing$",sugar_processing
 ge,*,*,"^Pineapple Canning$",pineapple_canning
 ge,*,*,"^Producing$",producing
 ge,*,*,"^Manufacturing$",manufacturing
 ge,*,*,"^Wholesaling$",wholesaling
 ge,*,*,"^Services \(Intermediary\)$",services_intermediary
-ge,*,*,"^Services \(Wholesale\)$",services_wholesale
+ge,*,*,"^(Services \(Wholesale\)|Wholesale Services)$",services_wholesale
 ge,*,*,"^Use \(1/2%\)$",use_half
 ge,*,*,"^SUB-?TOTAL$",subtotal
 ge,*,*,"^ALLOCATED COLLECTIONS$",allocated

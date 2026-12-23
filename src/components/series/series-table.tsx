@@ -31,7 +31,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  TooltipContent,
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 import { getColor } from "../helpers";
@@ -72,6 +77,29 @@ const FormattedCell = ({ n, text }: { n: number | null; text: string }) => {
   );
 };
 
+/** Column header with its definition on hover. */
+const HeaderTip = ({ label, tip }: { label: string; tip: string }) => (
+  <TooltipRoot>
+    <TooltipTrigger asChild>
+      <span className="cursor-help underline decoration-dotted underline-offset-4">
+        {label}
+      </span>
+    </TooltipTrigger>
+    <TooltipContent className="max-w-64 text-left font-sans">
+      {tip}
+    </TooltipContent>
+  </TooltipRoot>
+);
+
+/** The weekly/daily fallback matches Series.pop(). */
+const popPeriod = (frequency?: string | null) =>
+  ({
+    month: "the previous month",
+    quarter: "the previous quarter",
+    semi: "the previous half-year",
+    year: "the previous year",
+  })[frequency ?? ""] ?? "the previous observation";
+
 type TableOptions = {
   decimals: number;
   showLoaderCol: boolean;
@@ -92,6 +120,7 @@ const columnText = (options: TableOptions) => {
     value: (d: DataPoint) => levelText(d.value as number | null, decimals),
     yoy: (d: DataPoint) => percText(d.yoy as number | null, decimals),
     ytd: (d: DataPoint) => percText(d.ytd as number | null, decimals),
+    pop: (d: DataPoint) => percText(d.pop ?? null, decimals),
     lvl_change: (d: DataPoint) =>
       levelText(d.lvl_change as number | null, decimals),
     updated_at: (d: DataPoint) =>
@@ -268,7 +297,12 @@ export const SeriesDataTable = ({
       },
       {
         accessorKey: "yoy",
-        header: "YOY",
+        header: () => (
+          <HeaderTip
+            label="YOY"
+            tip="Year over year: % change from the same period one year earlier. (value ÷ value a year ago − 1) × 100"
+          />
+        ),
         meta: {
           className: "text-primary/60 w-full text-end text-xs",
         },
@@ -281,7 +315,12 @@ export const SeriesDataTable = ({
       },
       {
         accessorKey: "ytd",
-        header: "YTD",
+        header: () => (
+          <HeaderTip
+            label="YTD"
+            tip="Year to date: % change in the sum from January through this period, compared with the same span of the previous year. (YTD sum ÷ prior-year YTD sum − 1) × 100"
+          />
+        ),
         cell: ({ row }) => (
           <FormattedCell
             n={row.original.ytd as number | null}
@@ -290,8 +329,28 @@ export const SeriesDataTable = ({
         ),
       },
       {
+        accessorKey: "pop",
+        header: () => (
+          <HeaderTip
+            label="POP"
+            tip={`Period over period: % change from ${popPeriod(frequency)}. (value ÷ previous value − 1) × 100. Blank when that period has no value.`}
+          />
+        ),
+        cell: ({ row }) => (
+          <FormattedCell
+            n={row.original.pop ?? null}
+            text={text.pop(row.original)}
+          />
+        ),
+      },
+      {
         accessorKey: "lvl_change",
-        header: "LVL",
+        header: () => (
+          <HeaderTip
+            label="LVL"
+            tip="Level change: value minus the previous observation's value, in the series' units."
+          />
+        ),
         cell: ({ row }) => (
           <FormattedCell
             n={row.original.lvl_change as number | null}
@@ -301,7 +360,12 @@ export const SeriesDataTable = ({
       },
       {
         accessorKey: "updated_at",
-        header: "Age",
+        header: () => (
+          <HeaderTip
+            label="Age"
+            tip="Time since this value was last written: days under 100 days, then months, then years. * marks pseudo-history."
+          />
+        ),
         cell: ({ row }) => text.updated_at(row.original),
       },
       {
@@ -317,7 +381,7 @@ export const SeriesDataTable = ({
         header: "color",
       },
     ],
-    [text, decimals, xseriesId, universe, seriesId],
+    [text, decimals, xseriesId, universe, seriesId, frequency],
   );
 
   // Only the rows near the viewport are in the DOM, so the browser can no

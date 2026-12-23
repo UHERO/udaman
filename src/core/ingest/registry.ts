@@ -12,6 +12,7 @@ import { dotaxSheetSource } from "./sources/dotax_sheet";
 import { eiaSource } from "./sources/eia";
 import { estatjpSource } from "./sources/estatjp";
 import { fredSource } from "./sources/fred";
+import { openkauaiSource } from "./sources/openkauai";
 import { statcanSource } from "./sources/statcan";
 import type { SourceModule } from "./types";
 
@@ -24,6 +25,7 @@ const MODULES: readonly SourceModule[] = [
   eiaSource,
   estatjpSource,
   fredSource,
+  openkauaiSource,
   statcanSource,
 ];
 

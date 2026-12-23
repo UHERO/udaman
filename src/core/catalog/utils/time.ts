@@ -239,31 +239,31 @@ function formatHst(
   return format(w, fmt);
 }
 
-/** Generates the age field in series table. Taken from JP's ruby version. Unsure why
- * they settled on the 100 day and 10 month intervals.
+/** Compact d / m / y code for a day count, as in the series table's Age
+ * column: days under 100, then months (30-day) under 10, then years
+ * (rounded up from .8). Taken from JP's ruby version. Unsure why they
+ * settled on the 100 day and 10 month intervals.
  */
+function ageCodeFromDays(days: number, padDays = false): string {
+  const months = Math.round(days / 30.0);
+  if (days < 100) {
+    return `${padDays ? days.toString().padStart(2, "0") : days}d`;
+  }
+  if (months < 10) return `${months}m`;
+  let years = days / 365.0;
+  years = years % 1 < 0.8 ? Math.floor(years) : Math.floor(years) + 1;
+  years = years === 0 ? 1 : years;
+  return `${years}y`;
+}
+
+/** Generates the age field in series table. */
 function dpAgeCode(updatedAt: string | Date | null, pseudoHistory: boolean) {
   if (updatedAt == null) return "-";
   const now = new Date();
   const createdAt = hstToInstant(updatedAt);
   const days = Math.max(0, differenceInDays(now, createdAt));
-  const months = Math.round(days / 30.0);
-
   const prefix = pseudoHistory ? "*" : "";
-
-  let ageCode;
-  if (days < 100) {
-    ageCode = `${days.toString().padStart(2, "0")}d`;
-  } else if (months < 10) {
-    ageCode = `${months}m`;
-  } else {
-    let years = days / 365.0;
-    years = years % 1 < 0.8 ? Math.floor(years) : Math.floor(years) + 1;
-    years = years === 0 ? 1 : years;
-    ageCode = `${years}y`;
-  }
-
-  return prefix + ageCode;
+  return prefix + ageCodeFromDays(days, true);
 }
 
 function formatRuntime(runtimeSeconds: number | null): string {
@@ -343,6 +343,7 @@ export {
   hstToday,
   formatHst,
   dpAgeCode,
+  ageCodeFromDays,
   formatRuntime,
   formatHstTimestamp,
   dateTimestamp,

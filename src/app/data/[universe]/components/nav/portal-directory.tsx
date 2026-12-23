@@ -66,6 +66,11 @@ const DIRECTORY_GROUPS: { label: string; entries: DirectoryEntry[] }[] = [
         description: "UHERO forecast series and history",
       },
       {
+        slug: "high-frequency",
+        name: "High Frequency Data",
+        description: "Daily and weekly indicators of Hawaiʻi's economy",
+      },
+      {
         slug: "dotax",
         name: "Tax Collections",
         description:

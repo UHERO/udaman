@@ -1,5 +1,6 @@
 import DataPointCollection from "@catalog/collections/data-point-collection";
 import GeographyCollection from "@catalog/collections/geography-collection";
+import { LoaderActionCollection } from "@catalog/collections/loader-action-collection";
 import LoaderCollection from "@catalog/collections/loader-collection";
 import MeasurementCollection from "@catalog/collections/measurement-collection";
 import SeriesCollection from "@catalog/collections/series-collection";
@@ -10,6 +11,7 @@ import type {
 } from "@catalog/collections/series-collection";
 import Series from "@catalog/models/series";
 import EvalExecutor from "@catalog/utils/eval-executor";
+import { isoDate } from "@catalog/utils/time";
 
 import { logControllerCall } from "@/core/observability/app-events";
 import { createLogger } from "@/core/observability/logger";
@@ -19,6 +21,7 @@ import type {
   AnalyzeResult,
   CompareResult,
   CompareSeriesEntry,
+  DataPoint,
   Universe,
 } from "../types/shared";
 
@@ -51,6 +54,29 @@ export async function getSeries({
   return { data, offset, limit };
 }
 
+/**
+ * Adds period-over-period % change to the table rows, using the same
+ * Series.pop() the analyzer uses (frequency-aware, so a gap yields no value
+ * instead of a change across the gap).
+ */
+function withPop(
+  dataPoints: DataPoint[],
+  frequency: string | null | undefined,
+): DataPoint[] {
+  const series = new Series({ name: "pop" });
+  series.frequency = frequency ?? null;
+  series.data = new Map(
+    dataPoints
+      .filter((dp) => dp.value != null)
+      .map((dp) => [isoDate(dp.date), Number(dp.value)]),
+  );
+  const pop = series.pop().data;
+  return dataPoints.map((dp) => ({
+    ...dp,
+    pop: pop.get(isoDate(dp.date)) ?? null,
+  }));
+}
+
 export async function getSeriesById({ id }: { id: number }) {
   logControllerCall("series", "getSeriesById", { id });
   log.info({ id }, "fetching series by id");
@@ -74,7 +100,7 @@ export async function getSeriesById({ id }: { id: number }) {
   return {
     data: {
       aliases: aliases.map((d) => d.toJSON()),
-      dataPoints: dataPoints,
+      dataPoints: withPop(dataPoints, metadata.xs_frequency),
       loaders: loaders.map((d) => d.toJSON()),
       measurement: measurement,
       metadata: metadata,
@@ -203,10 +229,13 @@ export async function duplicateSeries({
   sourceId,
   payload,
   copyLoaders,
+  actor,
 }: {
   sourceId: number;
   payload: import("@catalog/collections/series-collection").CreateSeriesPayload;
   copyLoaders: boolean;
+  /** Who is duplicating — recorded on each copied loader's CREATE action. */
+  actor?: { userId: number | null; userEmail: string | null };
 }) {
   log.info({ sourceId, name: payload.name, copyLoaders }, "duplicating series");
   const newSeries = await SeriesCollection.create(payload);
@@ -214,7 +243,7 @@ export async function duplicateSeries({
   if (copyLoaders) {
     const loaders = await LoaderCollection.getEnabledBySeriesId(sourceId);
     for (const loader of loaders) {
-      await LoaderCollection.create({
+      const copy = await LoaderCollection.create({
         seriesId: newSeries.id!,
         code: loader.eval ?? "",
         universe: payload.universe ?? "UHERO",
@@ -224,6 +253,15 @@ export async function duplicateSeries({
         clearBeforeLoad: loader.clearBeforeLoad,
         pseudoHistory: loader.pseudoHistory,
         maxLagDays: loader.maxLagDays,
+      });
+      void LoaderActionCollection.create({
+        loaderId: copy.id!,
+        seriesId: newSeries.id!,
+        userId: actor?.userId ?? null,
+        userEmail: actor?.userEmail ?? null,
+        action: "CREATE",
+        priority: copy.priority,
+        eval: copy.eval,
       });
     }
     log.info(

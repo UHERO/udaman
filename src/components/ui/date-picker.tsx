@@ -15,6 +15,11 @@ import { cn } from "@/lib/utils";
 
 const ISO = "yyyy-MM-dd";
 
+// Range of the month/year dropdowns. Without these, react-day-picker stops
+// the year list at the current year.
+const START_MONTH = new Date(2025, 0);
+const END_MONTH = new Date(2035, 11);
+
 /**
  * shadcn date picker (Popover + Calendar) over a `YYYY-MM-DD` string, so it
  * drops in where an `<input type="date">` was. The string is parsed as a
@@ -63,6 +68,8 @@ export function DatePicker({
           selected={selected}
           defaultMonth={selected}
           captionLayout="dropdown"
+          startMonth={START_MONTH}
+          endMonth={END_MONTH}
           onSelect={(date) => {
             onChange(date ? format(date, ISO) : "");
             setOpen(false);

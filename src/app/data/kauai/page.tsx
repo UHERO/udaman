@@ -1,14 +1,11 @@
-import { KauaiCategoryPage, kauaiPageMetadata } from "./views/category-page";
+import { RecoveryView } from "./components/recovery-view";
+import { loadRecoveryData } from "./lib/recovery";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = kauaiPageMetadata();
+export const metadata = { title: "Lowell Recovery" };
 
-export default async function KauaiPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ freq?: string }>;
-}) {
-  const { freq } = await searchParams;
-  return <KauaiCategoryPage freq={freq} />;
+/** /data/kauai — the default tab: Hurricane Lowell recovery indicators. */
+export default async function KauaiPage() {
+  return <RecoveryView data={await loadRecoveryData()} />;
 }

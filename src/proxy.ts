@@ -33,12 +33,15 @@ const APP_DEFAULTS: Record<string, string> = {
 /**
  * Data portal universe segments that are not canonical URLs. The UHERO
  * portal is served at the portal root (`/data/series`, not
- * `/data/uhero/series`); the old Angular forecast app lived at `/forecast`.
+ * `/data/uhero/series`); the old Angular forecast app lived at `/forecast`
+ * and the high frequency dashboard at `/high-frequency-dashboard` (its
+ * `#/?cat=` fragment survives the redirect; LegacyRedirect reads it).
  * Keys are lowercase; values are the replacement prefix ("" = root).
  */
 const DATA_PORTAL_ALIASES: Record<string, string> = {
   uhero: "",
   forecast: "/fc",
+  "high-frequency-dashboard": "/high-frequency",
 };
 
 /**

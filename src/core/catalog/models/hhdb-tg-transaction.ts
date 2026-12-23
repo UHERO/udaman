@@ -55,10 +55,18 @@ function valuationSpecs(prefix: "" | "current", when: string): TgColumnSpec[] {
 /** Every column of tg_transactions in DDL order. */
 export const TG_TRANSACTION_COLUMNS: readonly TgColumnSpec[] = [
   {
-    column: "id",
-    label: "ID",
+    column: "row_id",
+    label: "Row ID",
     kind: "int",
-    description: "Title Guaranty's document record id (primary key).",
+    description:
+      "Our own auto-increment primary key. TG renumbered its ids without notice in Nov 2026, so rows are keyed on this instead.",
+  },
+  {
+    column: "id",
+    label: "TG ID",
+    kind: "int",
+    description:
+      "Title Guaranty's document record id. Not unique: TG has renumbered ids without notice, so the same document can appear under more than one id.",
   },
   {
     column: "taxKey",
@@ -250,6 +258,13 @@ export const TG_TRANSACTION_COLUMNS: readonly TgColumnSpec[] = [
       "Loan maturity date for mortgage documents. Summarized by year.",
     summary: true,
   },
+  {
+    column: "row_hash",
+    label: "Row Hash",
+    kind: "text",
+    description:
+      "MD5 of the record's contents, set by the TG fetch script and used to dedupe re-fetched documents.",
+  },
 ];
 
 export const TG_TRANSACTION_COLUMN_NAMES: readonly string[] =
@@ -257,11 +272,12 @@ export const TG_TRANSACTION_COLUMN_NAMES: readonly string[] =
 
 /**
  * Columns the list view can sort on: exactly the single-column indexes in
- * tg_transactions.sql (plus the primary key). The table is ~3.7M rows / 2.3 GB
+ * tg_transactions.sql (plus the primary key, row_id). The table is ~3.7M rows / 2.3 GB
  * against a 1.2 GB buffer pool, so ORDER BY on anything unindexed is a
  * multi-second (cold: multi-minute) filesort of the whole table.
  */
 export const TG_SORTABLE_COLUMNS: readonly string[] = [
+  "row_id",
   "id",
   "recDate",
   "tmk",
@@ -276,6 +292,7 @@ type KindValue<K extends TgColumnKind> = K extends "int" | "money"
   : string | null;
 
 export type HhdbTgTransactionJSON = {
+  row_id: number;
   id: number;
 } & {
   [C in (typeof TG_TRANSACTION_COLUMNS)[number] as C["column"]]: KindValue<
@@ -323,6 +340,7 @@ export function hhdbTgTransactionRowToJSON(
         out[col.column] = toText(v);
     }
   }
+  out.row_id = Number(attrs.row_id ?? 0);
   out.id = Number(attrs.id ?? 0);
   return out as HhdbTgTransactionJSON;
 }
