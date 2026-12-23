@@ -2,3 +2,5 @@ src/generated/
 .next/
 **/fixtures/
 **/__fixtures__/
+
+**/__snapshots__/

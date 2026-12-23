@@ -1,0 +1,1071 @@
+{
+  "_about": "Saved feasim API responses; see src/lib/feasim/snapshot-cases.ts. Refreshed by the snapshot test after a feasim bump, or by `bun run snapshot:feasim` — don't edit by hand.",
+  "_feasim_version": "1.3.0",
+  "gauge/bill6": {
+    "request": "/gauge/bill6?lot_sqft=20000&zone_class=BMX-3&height=150&parking_exempt=true&land_cost=250&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "gauge",
+      "parcel": {
+        "height": 150,
+        "lot_sqft": 20000,
+        "zone_class": "BMX-3",
+        "parking_exempt": true
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "bill6",
+      "levers": {
+        "land_cost": 250
+      },
+      "envelope": {
+        "height_limit": 150,
+        "max_far": 3.5,
+        "open_space_bonus": 1
+      },
+      "verdict": {
+        "overall": "marginal",
+        "return_on_cost": "marginal",
+        "residual_land_value": "poor",
+        "equity_multiple": "strong",
+        "levered_irr": "marginal",
+        "rlv_ratio": 0.81708
+      },
+      "result": {
+        "max_units": 140,
+        "affordable_units": 0,
+        "dev_cost": 56886725.438958086,
+        "dev_roc": 0.0615,
+        "rlv_sqft": 204.27
+      }
+    }
+  },
+  "gauge/standard": {
+    "request": "/gauge/standard?lot_sqft=20000&zone_class=BMX-3&height=150&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "gauge",
+      "parcel": {
+        "height": 150,
+        "lot_sqft": 20000,
+        "zone_class": "BMX-3"
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "standard",
+      "levers": {},
+      "envelope": {
+        "height_limit": 150,
+        "max_far": 3.5,
+        "open_space_bonus": 1
+      },
+      "verdict": {
+        "overall": "strong",
+        "return_on_cost": "marginal",
+        "residual_land_value": "strong",
+        "equity_multiple": "strong",
+        "levered_irr": "strong",
+        "rlv_ratio": 1.8843076923076925
+      },
+      "result": {
+        "max_units": 140,
+        "affordable_units": 0,
+        "dev_cost": 56046725.438958086,
+        "dev_roc": 0.0648,
+        "rlv_sqft": 244.96
+      }
+    }
+  },
+  "gauge/tod": {
+    "request": "/gauge/tod?lot_sqft=40000&zone_class=AMX-2&height=90&tod_regime=pdt&slu_urban=true&tod_precinct=core&tier=with_benefits&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "gauge",
+      "parcel": {
+        "height": 90,
+        "lot_sqft": 40000,
+        "zone_class": "AMX-2",
+        "tod_regime": "pdt",
+        "slu_urban": true,
+        "tod_precinct": "core"
+      },
+      "tier": "with_benefits",
+      "density_bonus": null,
+      "program": "tod",
+      "levers": {},
+      "envelope": {
+        "height_limit": 90,
+        "max_far": 6,
+        "far_source": "pdt_ladder",
+        "height_source": "base",
+        "status": "eligible",
+        "tod_permit": "pdt",
+        "front_no_parking_ft": 40
+      },
+      "verdict": {
+        "overall": "strong",
+        "return_on_cost": "marginal",
+        "residual_land_value": "strong",
+        "equity_multiple": "strong",
+        "levered_irr": "strong",
+        "rlv_ratio": 1.801923076923077
+      },
+      "result": {
+        "max_units": 200,
+        "affordable_units": 0,
+        "dev_cost": 80732187,
+        "dev_roc": 0.0655,
+        "rlv_sqft": 234.25
+      }
+    }
+  },
+  "gauge/h201": {
+    "request": "/gauge/h201?lot_sqft=20000&zone_class=BMX-3&height=150&affordability=0.6&affordable_ami=ami_60&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "gauge",
+      "parcel": {
+        "height": 150,
+        "lot_sqft": 20000,
+        "zone_class": "BMX-3"
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "h201",
+      "levers": {
+        "affordable_ami": "ami_60",
+        "affordability": 0.6
+      },
+      "envelope": {
+        "height_limit": 150,
+        "max_far": 3.5,
+        "open_space_bonus": 1
+      },
+      "verdict": {
+        "overall": "poor",
+        "return_on_cost": "poor",
+        "residual_land_value": "poor",
+        "equity_multiple": "marginal",
+        "levered_irr": "poor",
+        "rlv_ratio": -1.4844615384615383
+      },
+      "result": {
+        "max_units": 140,
+        "affordable_units": 84,
+        "dev_cost": 55072701,
+        "dev_roc": 0.054,
+        "rlv_sqft": -192.98
+      }
+    }
+  },
+  "gauge/bill7": {
+    "request": "/gauge/bill7?lot_sqft=20000&zone_class=BMX-3&height=150&grant_type=pre_construct&grant_units=affordable&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "gauge",
+      "parcel": {
+        "height": 150,
+        "lot_sqft": 20000,
+        "zone_class": "BMX-3"
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "bill7",
+      "levers": {
+        "grant_type": "pre_construct",
+        "grant_units": "affordable"
+      },
+      "envelope": {
+        "height_limit": 60,
+        "max_far": 4
+      },
+      "verdict": {
+        "overall": "strong",
+        "return_on_cost": "strong",
+        "residual_land_value": "strong",
+        "equity_multiple": "strong",
+        "levered_irr": "strong",
+        "rlv_ratio": 1.9317692307692307
+      },
+      "result": {
+        "max_units": 100,
+        "affordable_units": 80,
+        "dev_cost": 34646508.738038845,
+        "dev_roc": 0.0677,
+        "rlv_sqft": 251.13
+      }
+    }
+  },
+  "calculator/bill6": {
+    "request": "/calculator/bill6?lot_sqft=10000&zone_class=A-1&height=30&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "calculator",
+      "parcel": {
+        "lot_sqft": 10000,
+        "zone_class": "A-1",
+        "height": 30
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "bill6",
+      "levers": {},
+      "envelope": {
+        "height_limit": 30,
+        "max_far": 2,
+        "open_space_bonus": 0
+      },
+      "verdict": {
+        "overall": "marginal",
+        "return_on_cost": "marginal",
+        "residual_land_value": "poor",
+        "equity_multiple": "marginal",
+        "levered_irr": "marginal",
+        "rlv_ratio": 0.6479230769230769
+      },
+      "result": {
+        "max_units": 18,
+        "affordable_units": 0,
+        "dev_cost": 6923721.598871682,
+        "dev_roc": 0.0594,
+        "rlv_sqft": 84.23
+      }
+    }
+  },
+  "calculator/standard": {
+    "request": "/calculator/standard?lot_sqft=10000&zone_class=A-1&height=30&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "calculator",
+      "parcel": {
+        "lot_sqft": 10000,
+        "zone_class": "A-1",
+        "height": 30
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "standard",
+      "levers": {},
+      "envelope": {
+        "height_limit": 30,
+        "max_far": 0.6,
+        "open_space_bonus": 0
+      },
+      "verdict": {
+        "overall": "poor",
+        "return_on_cost": "poor",
+        "residual_land_value": "poor",
+        "equity_multiple": "marginal",
+        "levered_irr": "poor",
+        "rlv_ratio": 0.4751538461538462
+      },
+      "result": {
+        "max_units": 12,
+        "affordable_units": 0,
+        "dev_cost": 4533923.69654656,
+        "dev_roc": 0.0559,
+        "rlv_sqft": 61.77
+      }
+    }
+  },
+  "calculator/tod": {
+    "request": "/calculator/tod?lot_sqft=20000&zone_class=AMX-1&height=30&tod_regime=pdt&tier=major_sd&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "calculator",
+      "parcel": {
+        "lot_sqft": 20000,
+        "zone_class": "AMX-1",
+        "height": 30,
+        "tod_regime": "pdt",
+        "slu_urban": true,
+        "tod_precinct": "core"
+      },
+      "tier": "major_sd",
+      "density_bonus": null,
+      "program": "tod",
+      "levers": {},
+      "envelope": {
+        "height_limit": 90,
+        "max_far": 2.4,
+        "far_source": "pdt_ladder",
+        "height_source": "pdt_major_sd",
+        "status": "eligible",
+        "tod_permit": "sd_major",
+        "front_no_parking_ft": 40
+      },
+      "verdict": {
+        "overall": "strong",
+        "return_on_cost": "marginal",
+        "residual_land_value": "strong",
+        "equity_multiple": "strong",
+        "levered_irr": "strong",
+        "rlv_ratio": 1.8352307692307692
+      },
+      "result": {
+        "max_units": 96,
+        "affordable_units": 0,
+        "dev_cost": 38426467,
+        "dev_roc": 0.0658,
+        "rlv_sqft": 238.58
+      }
+    }
+  },
+  "calculator/h201": {
+    "request": "/calculator/h201?lot_sqft=10000&zone_class=A-2&height=30&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "calculator",
+      "parcel": {
+        "lot_sqft": 10000,
+        "zone_class": "A-2",
+        "height": 30
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "h201",
+      "levers": {},
+      "envelope": {
+        "height_limit": 30,
+        "max_far": 3,
+        "open_space_bonus": 0
+      },
+      "verdict": {
+        "overall": "marginal",
+        "return_on_cost": "marginal",
+        "residual_land_value": "poor",
+        "equity_multiple": "marginal",
+        "levered_irr": "marginal",
+        "rlv_ratio": 0.5783076923076924
+      },
+      "result": {
+        "max_units": 19,
+        "affordable_units": 10,
+        "dev_cost": 7110024,
+        "dev_roc": 0.0588,
+        "rlv_sqft": 75.18
+      }
+    }
+  },
+  "calculator/bill7": {
+    "request": "/calculator/bill7?lot_sqft=10000&zone_class=A-1&height=30&grant_amount=12000&fields=max_units,affordable_units,dev_cost,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "calculator",
+      "parcel": {
+        "lot_sqft": 10000,
+        "zone_class": "A-1",
+        "height": 30
+      },
+      "tier": null,
+      "density_bonus": null,
+      "program": "bill7",
+      "levers": {
+        "grant_amount": 12000
+      },
+      "envelope": {
+        "height_limit": 30,
+        "max_far": 4
+      },
+      "verdict": {
+        "overall": "strong",
+        "return_on_cost": "marginal",
+        "residual_land_value": "strong",
+        "equity_multiple": "strong",
+        "levered_irr": "strong",
+        "rlv_ratio": 1.1882307692307692
+      },
+      "result": {
+        "max_units": 29,
+        "affordable_units": 24,
+        "dev_cost": 9022756.519360002,
+        "dev_roc": 0.0646,
+        "rlv_sqft": 154.47
+      }
+    }
+  },
+  "gauge/compare": {
+    "request": "/gauge/compare?lot_sqft=20000&zone_class=BMX-3&height=150&programs=bill6,bill7,h201&grant_type=pre_construct&fields=max_units,dev_roc,rlv_sqft",
+    "status": 200,
+    "body": {
+      "mode": "gauge",
+      "parcel": {
+        "height": 150,
+        "lot_sqft": 20000,
+        "zone_class": "BMX-3"
+      },
+      "tier": null,
+      "density_bonus": null,
+      "programs": [
+        "bill6",
+        "bill7",
+        "h201"
+      ],
+      "results": [
+        {
+          "program": "bill6",
+          "levers": {},
+          "envelope": {
+            "height_limit": 150,
+            "max_far": 3.5,
+            "open_space_bonus": 1
+          },
+          "verdict": {
+            "overall": "strong",
+            "return_on_cost": "marginal",
+            "residual_land_value": "strong",
+            "equity_multiple": "strong",
+            "levered_irr": "strong",
+            "rlv_ratio": 1.8843076923076925
+          },
+          "result": {
+            "max_units": 140,
+            "dev_roc": 0.0648,
+            "rlv_sqft": 244.96
+          }
+        },
+        {
+          "program": "bill7",
+          "levers": {
+            "grant_type": "pre_construct"
+          },
+          "envelope": {
+            "height_limit": 60,
+            "max_far": 4
+          },
+          "verdict": {
+            "overall": "strong",
+            "return_on_cost": "strong",
+            "residual_land_value": "strong",
+            "equity_multiple": "strong",
+            "levered_irr": "strong",
+            "rlv_ratio": 2.239923076923077
+          },
+          "result": {
+            "max_units": 100,
+            "dev_roc": 0.0696,
+            "rlv_sqft": 291.19
+          }
+        },
+        {
+          "program": "h201",
+          "levers": {},
+          "envelope": {
+            "height_limit": 150,
+            "max_far": 3.5,
+            "open_space_bonus": 1
+          },
+          "verdict": {
+            "overall": "strong",
+            "return_on_cost": "marginal",
+            "residual_land_value": "strong",
+            "equity_multiple": "strong",
+            "levered_irr": "strong",
+            "rlv_ratio": 1.3546153846153846
+          },
+          "result": {
+            "max_units": 140,
+            "dev_roc": 0.0632,
+            "rlv_sqft": 176.1
+          }
+        }
+      ]
+    }
+  },
+  "calculator/compare": {
+    "request": "/calculator/compare?lot_sqft=10000&zone_class=A-2&height=60&hard_cost_per_sqft=500&fields=max_units,dev_roc",
+    "status": 200,
+    "body": {
+      "mode": "calculator",
+      "parcel": {
+        "lot_sqft": 10000,
+        "zone_class": "A-2",
+        "height": 60,
+        "tod_regime": "ipdt",
+        "slu_urban": true,
+        "tod_precinct": "core"
+      },
+      "tier": null,
+      "density_bonus": null,
+      "programs": [
+        "bill6",
+        "standard",
+        "tod",
+        "h201",
+        "bill7"
+      ],
+      "results": [
+        {
+          "program": "bill6",
+          "levers": {
+            "hard_cost_per_sqft": 500
+          },
+          "envelope": {
+            "height_limit": 60,
+            "max_far": 3,
+            "open_space_bonus": 0
+          },
+          "verdict": {
+            "overall": "marginal",
+            "return_on_cost": "marginal",
+            "residual_land_value": "poor",
+            "equity_multiple": "strong",
+            "levered_irr": "marginal",
+            "rlv_ratio": 0.6213846153846154
+          },
+          "result": {
+            "max_units": 36,
+            "dev_roc": 0.0604
+          }
+        },
+        {
+          "program": "standard",
+          "levers": {
+            "hard_cost_per_sqft": 500
+          },
+          "envelope": {
+            "height_limit": 60,
+            "max_far": 1.3,
+            "open_space_bonus": 0
+          },
+          "verdict": {
+            "overall": "marginal",
+            "return_on_cost": "marginal",
+            "residual_land_value": "poor",
+            "equity_multiple": "marginal",
+            "levered_irr": "marginal",
+            "rlv_ratio": 0.18715384615384614
+          },
+          "result": {
+            "max_units": 26,
+            "dev_roc": 0.0568
+          }
+        },
+        {
+          "program": "tod",
+          "levers": {
+            "hard_cost_per_sqft": 500
+          },
+          "envelope": {
+            "height_limit": 60,
+            "max_far": 3,
+            "far_source": "base",
+            "height_source": "base",
+            "status": "ineligible",
+            "status_reason": "below the 20,000 sqft minimum project size",
+            "tod_permit": "none"
+          },
+          "verdict": {
+            "overall": "marginal",
+            "return_on_cost": "marginal",
+            "residual_land_value": "marginal",
+            "equity_multiple": "strong",
+            "levered_irr": "marginal",
+            "rlv_ratio": 0.9207692307692308
+          },
+          "result": {
+            "max_units": 31,
+            "dev_roc": 0.0621
+          }
+        },
+        {
+          "program": "h201",
+          "levers": {
+            "hard_cost_per_sqft": 500
+          },
+          "envelope": {
+            "height_limit": 60,
+            "max_far": 3,
+            "open_space_bonus": 0
+          },
+          "verdict": {
+            "overall": "marginal",
+            "return_on_cost": "marginal",
+            "residual_land_value": "poor",
+            "equity_multiple": "strong",
+            "levered_irr": "marginal",
+            "rlv_ratio": 0.44707692307692304
+          },
+          "result": {
+            "max_units": 38,
+            "dev_roc": 0.0594
+          }
+        },
+        {
+          "program": "bill7",
+          "levers": {
+            "hard_cost_per_sqft": 500
+          },
+          "envelope": {
+            "height_limit": 60,
+            "max_far": 4
+          },
+          "verdict": {
+            "overall": "marginal",
+            "return_on_cost": "marginal",
+            "residual_land_value": "marginal",
+            "equity_multiple": "strong",
+            "levered_irr": "marginal",
+            "rlv_ratio": 0.9830769230769231
+          },
+          "result": {
+            "max_units": 50,
+            "dev_roc": 0.0624
+          }
+        }
+      ]
+    }
+  },
+  "defaults (bill7)": {
+    "request": "/defaults?program=bill7",
+    "status": 200,
+    "body": {
+      "programs": [
+        "bill6",
+        "standard",
+        "tod",
+        "h201",
+        "bill7"
+      ],
+      "tod_tiers": [
+        "base",
+        "minor_sd",
+        "major_sd",
+        "with_benefits"
+      ],
+      "defaults": {
+        "bill7": {
+          "unit_type": "studio50_1br50",
+          "rental_split": 1,
+          "sale_split": 0,
+          "affordable_ami": "ami_80",
+          "market_ami": "ami_100",
+          "open_space_bonus_mode": "auto",
+          "business_housing": "auto",
+          "include_retail": false,
+          "retail_rent": 3,
+          "retail_share": 0.1,
+          "setback": 10,
+          "floor_height": 10,
+          "hard_cost_per_sqft": 450,
+          "parking_ratio": 0.35,
+          "waivable_fee_basis": "none",
+          "impact_fee": 0,
+          "park": "exempt",
+          "land_cost": 130,
+          "permitting_months": 18,
+          "const_months": 12,
+          "leaseup_months": 9,
+          "opex_ratio": 0.19,
+          "equity": 0.3,
+          "construction_rate": 0.08,
+          "permanent_rate": 0.07,
+          "amort_years": 30,
+          "min_dscr": 1.15,
+          "hold_years": 10,
+          "target_return": 0.115,
+          "profit_margin": 0.15,
+          "target_spread": 0.015,
+          "program": "bill7",
+          "building_area_per_unit": 800,
+          "coverage": 0.8,
+          "grant_type": "post_construct",
+          "grant_units": "all",
+          "prevailing_wage_premium": 0.45,
+          "onsite_labor_share": 0.25
+        }
+      },
+      "levers": {
+        "height_limit": {
+          "description": "Height limit, ft. Overrides the pathway's envelope; 0 or below builds nothing.",
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "max_far": {
+          "description": "Floor area ratio. Overrides the pathway's envelope; 0 or below builds nothing.",
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "floor_height": {
+          "description": "Floor-to-floor height, ft. 201H and Bill 7 build 10 ft floors whatever it is set to.",
+          "pathways": [
+            "bill6",
+            "standard",
+            "tod"
+          ],
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "setback": {
+          "description": "Front, side and rear yards, ft.",
+          "type": "number",
+          "min": 0
+        },
+        "coverage": {
+          "description": "Bill 7: lot coverage limit, as a share of the lot. The other pathways take the zone's.",
+          "pathways": [
+            "bill7"
+          ],
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true,
+          "max": 1
+        },
+        "stepback_trigger_ft": {
+          "description": "Building height that triggers the height step-back, ft. Unset: the zone's step-back; Bill 7 has none.",
+          "type": "number",
+          "min": 0
+        },
+        "stepback_above_ft": {
+          "description": "Height above which storeys step back, ft. Read only when stepback_trigger_ft is set.",
+          "default": 40,
+          "type": "number",
+          "min": 0
+        },
+        "stepback_ft_per_10ft": {
+          "description": "Extra side and rear setback per 10 ft of height above it, ft. Read only when stepback_trigger_ft is set.",
+          "default": 1,
+          "type": "number",
+          "min": 0
+        },
+        "open_space_bonus_mode": {
+          "description": "\"auto\" takes the open-space bonus where it raises the residual land value; \"on\" always; \"off\" never.",
+          "pathways": [
+            "bill6",
+            "standard",
+            "tod",
+            "h201"
+          ],
+          "type": "enum",
+          "values": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "business_housing": {
+          "description": "B-1 and B-2 (§ 21-5.50-1(c)): \"above\" puts all housing above a nonresidential use, \"min_floor_area\" builds the minimum nonresidential floor area; \"auto\" keeps the better.",
+          "pathways": [
+            "bill6",
+            "standard",
+            "tod",
+            "h201"
+          ],
+          "type": "enum",
+          "values": [
+            "auto",
+            "above",
+            "min_floor_area"
+          ]
+        },
+        "unit_type": {
+          "description": "Unit mix, such as \"studio50_1br50\" (half studios, half one-bedrooms).",
+          "type": "enum",
+          "values": [
+            "studio_100",
+            "studio75_1br25",
+            "studio50_1br50",
+            "studio25_1br75",
+            "one_bb_100",
+            "one_br50_2br50",
+            "two_bb_100",
+            "third_each"
+          ]
+        },
+        "affordable_ami": {
+          "description": "Rent level of affordable units, such as \"ami_80\".",
+          "pathways": [
+            "h201",
+            "bill7"
+          ],
+          "type": "enum",
+          "values": [
+            "ami_10",
+            "ami_20",
+            "ami_30",
+            "ami_40",
+            "ami_50",
+            "ami_60",
+            "ami_70",
+            "ami_80",
+            "ami_90",
+            "ami_100",
+            "ami_110",
+            "ami_120",
+            "ami_130",
+            "ami_140"
+          ]
+        },
+        "market_ami": {
+          "description": "Rent level standing in for market rent, such as \"ami_120\".",
+          "type": "enum",
+          "values": [
+            "ami_10",
+            "ami_20",
+            "ami_30",
+            "ami_40",
+            "ami_50",
+            "ami_60",
+            "ami_70",
+            "ami_80",
+            "ami_90",
+            "ami_100",
+            "ami_110",
+            "ami_120",
+            "ami_130",
+            "ami_140",
+            "ami_150",
+            "ami_160",
+            "ami_170",
+            "ami_180"
+          ]
+        },
+        "affordability": {
+          "description": "201H: share of units affordable; 0.51 or more.",
+          "pathways": [
+            "h201"
+          ],
+          "type": "number",
+          "min": 0.51,
+          "max": 1
+        },
+        "building_area_per_unit": {
+          "description": "Bill 7: one unit per this much permitted floor area, sq ft.",
+          "pathways": [
+            "bill7"
+          ],
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "include_retail": {
+          "description": "Build ground-floor retail where the zone permits it.",
+          "type": "boolean"
+        },
+        "retail_share": {
+          "description": "Ground-floor retail, as a share of the ground floor.",
+          "type": "number",
+          "min": 0,
+          "max": 1
+        },
+        "retail_rent": {
+          "description": "Retail rent, $ per sq ft per month.",
+          "type": "number",
+          "min": 0
+        },
+        "parking_ratio": {
+          "description": "Stalls per unit. Unset: the Article 6 minimum.",
+          "type": "number",
+          "min": 0
+        },
+        "hard_cost_per_sqft": {
+          "description": "Construction cost, $ per sq ft of building.",
+          "type": "number",
+          "min": 0
+        },
+        "land_cost": {
+          "description": "Land price, $ per sq ft of lot.",
+          "type": "number",
+          "min": 0
+        },
+        "impact_fee": {
+          "description": "School impact fee, $ per chargeable unit.",
+          "pathways": [
+            "bill6",
+            "standard",
+            "tod",
+            "h201"
+          ],
+          "type": "number",
+          "min": 0
+        },
+        "waivable_fee_basis": {
+          "description": "Which units pay the waivable fees: all_units, market_units or none.",
+          "type": "enum",
+          "values": [
+            "all_units",
+            "market_units",
+            "none"
+          ]
+        },
+        "park": {
+          "description": "Park dedication: in_lieu (pay the fee) or exempt.",
+          "type": "enum",
+          "values": [
+            "exempt",
+            "in_lieu"
+          ]
+        },
+        "grant_type": {
+          "description": "Bill 7 grant: post_construct, pre_construct or none.",
+          "pathways": [
+            "bill7"
+          ],
+          "type": "enum",
+          "values": [
+            "none",
+            "pre_construct",
+            "post_construct"
+          ]
+        },
+        "grant_amount": {
+          "description": "Bill 7 grant per unit, $. Unset: the ordinance amount for the grant type.",
+          "pathways": [
+            "bill7"
+          ],
+          "type": "number",
+          "min": 0
+        },
+        "grant_units": {
+          "description": "Bill 7: the units the pre-construction subsidy pays on. Read only when grant_type is \"pre_construct\".",
+          "pathways": [
+            "bill7"
+          ],
+          "type": "enum",
+          "values": [
+            "all",
+            "affordable"
+          ]
+        },
+        "prevailing_wage_premium": {
+          "description": "Bill 7 pre-construction: extra cost of on-site labor at prevailing wages, as a share. Read only when grant_type is \"pre_construct\".",
+          "pathways": [
+            "bill7"
+          ],
+          "type": "number",
+          "min": 0
+        },
+        "onsite_labor_share": {
+          "description": "Bill 7 pre-construction: on-site labor as a share of hard cost. Read only when grant_type is \"pre_construct\".",
+          "pathways": [
+            "bill7"
+          ],
+          "type": "number",
+          "min": 0,
+          "max": 1
+        },
+        "permitting_months": {
+          "description": "Permitting period, months.",
+          "type": "number",
+          "min": 0
+        },
+        "const_months": {
+          "description": "Construction period, months. 0 or unset takes the default.",
+          "type": "number",
+          "min": 0
+        },
+        "leaseup_months": {
+          "description": "Lease-up period, months. Unset: from the absorption rate.",
+          "type": "number",
+          "min": 0
+        },
+        "opex_ratio": {
+          "description": "Operating expenses as a share of effective gross income, excluding property tax.",
+          "type": "number",
+          "min": 0,
+          "max": 1
+        },
+        "cap_rate": {
+          "description": "Market cap rate (0.051 = 5.1%). Unset: the model's 5.1%.",
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "equity": {
+          "description": "Developer equity share of total cost (a floor).",
+          "type": "number",
+          "min": 0,
+          "max": 1
+        },
+        "construction_rate": {
+          "description": "Construction loan interest rate, annual.",
+          "type": "number",
+          "min": 0
+        },
+        "permanent_rate": {
+          "description": "Permanent loan interest rate, annual. Above 0.",
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "amort_years": {
+          "description": "Permanent loan amortization, years. Above 0.",
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "min_dscr": {
+          "description": "Minimum debt service coverage ratio for the permanent loan.",
+          "type": "number",
+          "min": 0,
+          "exclusiveMin": true
+        },
+        "hold_years": {
+          "description": "Hold period, years. 0 selects the dev flip strategy.",
+          "type": "number",
+          "min": 0
+        },
+        "target_return": {
+          "description": "Annual return carrying the land in the residual land value (0.115 = 11.5%).",
+          "type": "number",
+          "min": 0
+        },
+        "profit_margin": {
+          "description": "Developer profit as a share of project cost.",
+          "type": "number",
+          "min": 0
+        },
+        "target_spread": {
+          "description": "Return-on-cost target over the cap rate (0.015 = 1.5 points).",
+          "type": "number"
+        }
+      }
+    }
+  },
+  "error: invalid parameters": {
+    "request": "/gauge/bill6?lot_sqft=20000&zone_class=bmx3&grant_type=pre_construct&land_cots=200&permanent_rate=0",
+    "status": 400,
+    "body": {
+      "error": "Invalid parameters",
+      "issues": [
+        "grant_type: applies only to bill7; the bill6 model ignores it",
+        "land_cots: unknown parameter",
+        "zone_class: expected one of A-1, AMX-1, R-5, A-2, A-3, AMX-2, AMX-3, B-1, B-2, BMX-3, BMX-4, Resort, ResCom, ResMix, I-1, I-2, I-3, IMX-1, Apart, ApartMix, got \"bmx3\"",
+        "permanent_rate: must be greater than 0"
+      ]
+    }
+  },
+  "error: unknown station area": {
+    "request": "/calculator/tod?lot_sqft=40000&zone_class=AMX-2&height=60&station_area=Nowhere",
+    "status": 400,
+    "body": {
+      "error": "Invalid parameters",
+      "issues": [
+        "station_area: expected one of Ala Moana, Downtown, Kalihi, Airport, East Kapolei, Waipahu, Aiea-Pearl City, Halawa, got \"Nowhere\""
+      ]
+    }
+  },
+  "error: unknown pathway": {
+    "request": "/gauge/bill9?lot_sqft=20000&zone_class=BMX-3&height=150",
+    "status": 404,
+    "body": {
+      "error": "Not found",
+      "issues": [
+        "\"bill9\" is not a pathway; use one of bill6, standard, tod, h201, bill7, or compare"
+      ]
+    }
+  },
+  "error: no API key": {
+    "request": "/gauge/bill6?lot_sqft=20000&zone_class=BMX-3&height=150",
+    "status": 401,
+    "body": {
+      "error": "Unauthorized",
+      "issues": [
+        "Send your API key as `Authorization: Bearer <key>`. Keys are issued by UHERO."
+      ]
+    }
+  }
+}
