@@ -1,8 +1,8 @@
 /**
- * The real parcels sampled in fixtures/gauge-parcels.json, each turned into
+ * The real parcels feasim samples in its gauge-parcels test data, each turned into
  * the API request for it, plus the result the gauge itself gets for that
  * parcel (calcParcel). TOD parcels run at every permit tier. Used by the
- * gauge test (params.test.ts) and the report (scripts/feasim-report.tsx).
+ * gauge test (params.test.ts).
  */
 import {
   calcParcel,
@@ -12,8 +12,8 @@ import {
   type TodEnvelopeOpts,
   type TodTier,
 } from "@uhero/feasim";
+import gaugeParcels from "@uhero/feasim/test-data/gauge-parcels.json";
 
-import gaugeParcels from "./fixtures/gauge-parcels.json";
 import { PROGRAMS, TOD_TIERS } from "./params";
 
 export interface GaugeCase {

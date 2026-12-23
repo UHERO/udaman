@@ -1,13 +1,12 @@
 /**
- * The 17 calculator setups recorded in fixtures/calculator-defaults.json
+ * The calculator setups feasim records in its calculator-defaults test data
  * (bill6, bill6 with retail, tod PD-T tier 2, …), each turned into the API
  * request a calculator user would send for it. Used by the calculator test
- * (params.test.ts) and the report (scripts/feasim-report.tsx), so both send
- * the same requests.
+ * (params.test.ts).
  */
 import type { SliderInputs } from "@uhero/feasim";
+import calculatorDefaults from "@uhero/feasim/test-data/calculator-defaults.json";
 
-import calculatorDefaults from "./fixtures/calculator-defaults.json";
 import { TOD_TIERS } from "./params";
 
 export interface CalculatorCase {

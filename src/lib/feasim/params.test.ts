@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 
 import { NextRequest } from "next/server";
-import { calcParcel, calcSingle, overallLevel } from "@uhero/feasim";
+import {
+  calcParcel,
+  calcSingle,
+  INPUT_FIELDS,
+  InvalidInputError,
+  PARCEL_FIELDS as MODEL_PARCEL_FIELDS,
+  overallLevel,
+  TOD_OPTION_FIELDS,
+  validateLevers,
+} from "@uhero/feasim";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { GET as calcPathway } from "@/app/api/feasim/calculator/[pathway]/route";
@@ -12,23 +21,22 @@ import { GET as gaugeCompare } from "@/app/api/feasim/gauge/compare/route";
 
 import { setApiKeyLookup } from "./auth";
 import { calculatorCases } from "./calculator-cases";
-import calculatorDefaults from "./fixtures/calculator-defaults.json";
-import gaugeParcels from "./fixtures/gauge-parcels.json";
 import { gaugeCases } from "./gauge-cases";
-import leverPathways from "./generated/lever-pathways.json";
-import { leverChangesResult } from "./lever-pathways";
 import {
   FEASIM_VERSION,
   LEVERS,
+  NOT_OPTIONS,
   ParamError,
+  PARCEL_FIELDS,
   parseFeasimQuery,
   parsePathway,
   parsePrograms,
   PROGRAMS,
+  TOD_OPTIONS,
   TOD_TIERS,
-  type LeverName,
 } from "./params";
 import { setRateLimit } from "./rate-limit";
+import { handle } from "./run";
 
 const q = (s: string) => new URLSearchParams(s);
 const issuesOf = (fn: () => unknown) => {
@@ -92,36 +100,6 @@ describe("FEASIM_VERSION", () => {
     );
     expect(FEASIM_VERSION).toBe(pkg.version);
   });
-
-  test.each([
-    ["calculator-defaults.json", calculatorDefaults._feasim_version],
-    ["gauge-parcels.json", gaugeParcels._feasim_version],
-    ["generated/lever-pathways.json", leverPathways._feasim_version],
-  ])("fixture %s is from the same version", (file, version) => {
-    // after bumping @uhero/feasim: bun scripts/update-feasim-fixtures.ts
-    expect(
-      version,
-      `${file} is from another feasim version; run \`bun scripts/update-feasim-fixtures.ts\``,
-    ).toBe(FEASIM_VERSION);
-  });
-});
-
-/**
- * The pathway lists in LEVERS come from generated/lever-pathways.json; this
- * checks that file is current for the installed model.
- */
-describe("lever pathways match the model", () => {
-  for (const program of PROGRAMS)
-    test(program, () => {
-      for (const name of Object.keys(LEVERS) as LeverName[]) {
-        const spec = LEVERS[name];
-        const listed = !spec.pathways || spec.pathways.includes(program);
-        expect(
-          leverChangesResult(program, name),
-          `${name} ${listed ? "is listed for" : "is not listed for"} ${program}, but the model says otherwise: run \`bun scripts/update-feasim-levers.ts\``,
-        ).toBe(listed);
-      }
-    });
 });
 
 describe("parseFeasimQuery", () => {
@@ -161,6 +139,16 @@ describe("parseFeasimQuery", () => {
     );
     expect(r.parcel).toMatchObject({ slu_urban: true, tod_precinct: "core" });
     expect(r.opts).toEqual({ tier: "major_sd", generous_height: true });
+  });
+
+  test("calculator: height is required", () => {
+    expect(
+      issuesOf(() =>
+        parseFeasimQuery(q("lot_sqft=1&zone_class=A-2"), "calculator", [
+          "bill6",
+        ]),
+      ),
+    ).toEqual(["height: required"]);
   });
 
   test("rejects inputs another pathway reads, saying which", () => {
@@ -246,6 +234,168 @@ describe("parseFeasimQuery", () => {
   });
 });
 
+/**
+ * Lever specs come from the model's INPUT_FIELDS, some tightened. Every value
+ * the API accepts must pass the model's own validation, or a request would
+ * reach the model's InvalidInputError backstop.
+ */
+describe("levers follow the model's validation", () => {
+  test("every value the API accepts, the model accepts", () => {
+    for (const [name, spec] of Object.entries(LEVERS)) {
+      const samples: unknown[] =
+        spec.type === "boolean"
+          ? [true, false]
+          : spec.type === "enum"
+            ? [...spec.values]
+            : [
+                spec.min === undefined
+                  ? -1
+                  : spec.exclusiveMin
+                    ? spec.min + 1e-9
+                    : spec.min,
+                spec.max ?? (spec.min ?? 0) + 1000,
+              ];
+      for (const program of spec.pathways ?? PROGRAMS)
+        for (const v of samples) {
+          const r = validateLevers({ [name]: v }, program);
+          expect(
+            r.ok,
+            `${name}=${v} (${program}): ${JSON.stringify(r.errors)}`,
+          ).toBe(true);
+        }
+    }
+  });
+
+  test("new levers in 1.x: open_space_bonus_mode and business_housing", () => {
+    const r = parseFeasimQuery(
+      q(`${LOT}&open_space_bonus_mode=off&business_housing=above`),
+      "gauge",
+      ["bill6"],
+    );
+    expect(r.levers).toEqual({
+      open_space_bonus_mode: "off",
+      business_housing: "above",
+    });
+    expect(
+      issuesOf(() =>
+        parseFeasimQuery(q(`${LOT}&business_housing=above`), "gauge", [
+          "bill7",
+        ]),
+      ),
+    ).toEqual([expect.stringContaining("business_housing: applies only to")]);
+  });
+
+  test("affordable_ami stops at ami_140; market_ami goes to ami_180", () => {
+    expect(
+      parseFeasimQuery(q(`${LOT}&market_ami=ami_180`), "gauge", ["bill6"])
+        .levers.market_ami,
+    ).toBe("ami_180");
+    expect(
+      issuesOf(() =>
+        parseFeasimQuery(q(`${LOT}&affordable_ami=ami_150`), "gauge", ["h201"]),
+      )[0],
+    ).toContain("affordable_ami: expected one of");
+  });
+
+  test("the model's InvalidInputError is a 400, not a 500", async () => {
+    const res = handle(() => {
+      throw new InvalidInputError([
+        { field: "levers.land_cost", message: "must be at least 0" },
+      ]);
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: "Invalid parameters",
+      issues: ["land_cost: must be at least 0"],
+    });
+  });
+});
+
+/**
+ * Everything feasim takes is either accepted by the API or listed, with
+ * why, as deliberately left out; and nothing the API lists is gone from
+ * feasim. New fields in a release fail here until they're handled.
+ */
+describe("every model input is handled", () => {
+  test("levers: exactly the model's inputs whose role is lever", () => {
+    expect(Object.keys(LEVERS)).toEqual(
+      Object.entries(INPUT_FIELDS)
+        .filter(([, f]) => f.role === "lever")
+        .map(([name]) => name),
+    );
+  });
+
+  test("lot fields: the same as the model's", () => {
+    expect(Object.keys(PARCEL_FIELDS).sort()).toEqual(
+      Object.keys(MODEL_PARCEL_FIELDS).sort(),
+    );
+  });
+
+  test("TOD options: in TOD_OPTIONS or NOT_OPTIONS", () => {
+    expect(Object.keys(TOD_OPTION_FIELDS).sort()).toEqual(
+      [...Object.keys(TOD_OPTIONS), ...Object.keys(NOT_OPTIONS)].sort(),
+    );
+  });
+});
+
+describe("density_bonus", () => {
+  const TOD_LOT =
+    "lot_sqft=40000&zone_class=AMX-2&height=90&slu_urban=true&tod_precinct=core";
+
+  test("parsed into the TOD options; gauge only, as the calculator has none", () => {
+    const r = parseFeasimQuery(
+      q(`${TOD_LOT}&tod_regime=ipdt&density_bonus=1.5&tier=with_benefits`),
+      "gauge",
+      ["tod"],
+    );
+    expect(r.opts).toEqual({ tier: "with_benefits", density_bonus: 1.5 });
+    expect(
+      issuesOf(() =>
+        parseFeasimQuery(
+          q("lot_sqft=40000&zone_class=AMX-2&height=90&density_bonus=1"),
+          "calculator",
+          ["tod"],
+        ),
+      ),
+    ).toEqual(["density_bonus: gauge endpoints only, not calculator"]);
+  });
+
+  test("rejected outside TOD, and below the model's minimum", () => {
+    expect(
+      issuesOf(() =>
+        parseFeasimQuery(q(`${LOT}&density_bonus=1`), "gauge", ["bill6"]),
+      ),
+    ).toEqual([
+      "density_bonus: applies only to tod; the bill6 model ignores it",
+    ]);
+    expect(
+      issuesOf(() =>
+        parseFeasimQuery(
+          q(`${TOD_LOT}&tod_regime=ipdt&density_bonus=-1`),
+          "gauge",
+          ["tod"],
+        ),
+      ),
+    ).toEqual(["density_bonus: must be at least 0"]);
+  });
+
+  test("raises the FAR under IPD-T only, and is echoed", async () => {
+    const far = async (regime: string, bonus?: number) => {
+      const res = await getPathway(
+        gaugePathway,
+        "tod",
+        `${TOD_LOT}&tod_regime=${regime}${bonus === undefined ? "" : `&density_bonus=${bonus}`}`,
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.density_bonus).toBe(bonus ?? null);
+      return body.envelope.max_far as number;
+    };
+    expect(await far("ipdt", 1)).toBeCloseTo((await far("ipdt")) + 1);
+    expect(await far("pdt", 1)).toBe(await far("pdt"));
+  });
+});
+
 describe("pathway parsing", () => {
   test("parsePathway", () => {
     expect(parsePathway("TOD")).toBe("tod");
@@ -262,13 +412,12 @@ describe("pathway parsing", () => {
 });
 
 /**
- * feasim's own calculator fixtures (UHERO/feasim test/data, v0.3.0): the
- * calcSingle inputs the calculator builds at each pathway's defaults. The
- * calculator endpoint, given only what a calculator user sets, must
- * reproduce calcSingle on each exactly.
+ * feasim's own calculator fixtures (@uhero/feasim test/data): the calcSingle
+ * inputs the calculator builds at each pathway's defaults (TOD with the
+ * tier's permit, see calculator-cases.ts). The calculator endpoint, given
+ * only what a calculator user sets, must reproduce calcSingle on each exactly.
  */
 describe("calculator mode matches feasim's calculator fixtures", () => {
-  // see the visual report: bun run report:feasim
   test.each(calculatorCases().map((c) => [c.name, c] as const))(
     "%s",
     async (_name, { inputs, query }) => {
@@ -289,7 +438,6 @@ describe("calculator mode matches feasim's calculator fixtures", () => {
  * what the gauge gets from calcParcel on it: the same envelope and result.
  */
 describe("gauge mode matches the gauge on feasim's parcel sample", () => {
-  // see the visual report: bun run report:feasim
   test("every sample parcel, at every TOD tier", async () => {
     const cases = gaugeCases();
     expect(cases.length).toBeGreaterThan(500);
@@ -326,6 +474,33 @@ describe("gauge/{pathway}", () => {
     });
     expect(body.result).toEqual(JSON.parse(JSON.stringify(expected)));
     expect(body.verdict.overall).toBe(overallLevel(expected));
+  });
+
+  test("no verdict where nothing is built (not_applicable, not_modeled)", async () => {
+    const run = async (pathway: string, query: string) =>
+      (await getPathway(gaugePathway, pathway, query)).json();
+    // Bill 7 outside its districts
+    const b2 = await run("bill7", "lot_sqft=20000&zone_class=B-2&height=60");
+    expect(b2.envelope.status).toBe("not_applicable");
+    expect(b2.verdict).toBeNull();
+    expect(b2.result.max_units).toBe(0);
+    // TOD where housing isn't permitted (industrial)
+    const i2 = await run(
+      "tod",
+      "lot_sqft=40000&zone_class=I-2&height=60&tod_regime=pdt&slu_urban=true&tod_precinct=core",
+    );
+    expect(i2.envelope.status).toBe("not_applicable");
+    expect(i2.verdict).toBeNull();
+    // TOD with no recorded height (not_modeled)
+    const noHeight = await run(
+      "tod",
+      "lot_sqft=40000&zone_class=AMX-2&tod_regime=pdt&slu_urban=true&tod_precinct=core",
+    );
+    expect(noHeight.envelope.status).toBe("not_modeled");
+    expect(noHeight.verdict).toBeNull();
+    // and where it does apply, a verdict as usual
+    const ok = await run("bill7", LOT);
+    expect(ok.verdict.overall).toMatch(/^(poor|marginal|strong)$/);
   });
 
   test("bill7 takes its grant levers", async () => {

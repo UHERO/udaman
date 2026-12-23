@@ -26,8 +26,8 @@ export function setRateLimit(perMinute?: number) {
   windows.clear();
 }
 
-/** Requests per minute per application; read per call, like the env. */
-function limit(): number {
+/** Requests per minute per application (0 = off); read per call, like the env. */
+export function rateLimitPerMinute(): number {
   if (override !== undefined) return override;
   const raw = process.env.FEASIM_RATE_LIMIT_PER_MINUTE;
   const n = raw ? Number(raw) : NaN;
@@ -45,7 +45,7 @@ export function checkRateLimit(
   appId: number,
   now = Date.now(),
 ): RateLimitResult {
-  const max = limit();
+  const max = rateLimitPerMinute();
   if (max === 0) return { ok: true, headers: {} };
 
   let w = windows.get(appId);

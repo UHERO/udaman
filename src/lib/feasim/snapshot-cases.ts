@@ -1,18 +1,22 @@
 /**
  * API snapshots: a small set of requests whose full responses are saved in
- * __snapshots__/api-responses.json. The snapshot test fails when any response
- * changes — your own edits or a feasim upgrade — and the report shows what
- * changed, field by field. After reviewing an intended change:
+ * __snapshots__/api-responses.json, stamped with the feasim version they were
+ * taken at.
  *
- *   bun run snapshot:feasim
+ * - After a feasim bump (the stamp differs from the installed version), the
+ *   snapshot test refreshes them itself and prints what changed: review that
+ *   and the file's git diff, and commit it with the bump.
+ * - Otherwise the test fails when any response changes, since that's the
+ *   API's own code changing. The failure lists what changed, field by
+ *   field; after reviewing an intended change: `bun run snapshot:feasim`.
  *
  * Responses leave out `model` (the feasim version), so an upgrade only shows
- * up where it changes something. Used by snapshots.test.ts,
- * scripts/update-feasim-snapshots.ts and scripts/feasim-report.tsx; callers
- * stub the API-key lookup (setApiKeyLookup) first.
+ * up where it changes something. Used by snapshots.test.ts and
+ * scripts/update-feasim-snapshots.ts; callers stub the API-key lookup
+ * (setApiKeyLookup) first.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 
 import { NextRequest } from "next/server";
 
@@ -23,7 +27,7 @@ import { GET as gaugePathway } from "@/app/api/feasim/gauge/[pathway]/route";
 import { GET as gaugeCompare } from "@/app/api/feasim/gauge/compare/route";
 
 import { EXAMPLES } from "./docs-content";
-import { PROGRAMS } from "./params";
+import { FEASIM_VERSION, PROGRAMS } from "./params";
 
 export const SNAPSHOT_FILE = join(
   import.meta.dir,
@@ -98,23 +102,125 @@ export async function takeSnapshot(c: SnapshotCase): Promise<Snapshot> {
   return { request: `${c.path}?${c.query}`, status, body: rest };
 }
 
-/** Saved snapshots by case name ({} before the first save). */
-export function loadSnapshots(): Record<string, Snapshot> {
-  if (!existsSync(SNAPSHOT_FILE)) return {};
-  const { _about: _a, ...saved } = JSON.parse(
-    readFileSync(SNAPSHOT_FILE, "utf8"),
-  );
-  return saved;
+/**
+ * Saved snapshots by case name, and the feasim version they were taken at
+ * (none before the first save).
+ */
+export function loadSnapshots(): {
+  version: string | undefined;
+  snapshots: Record<string, Snapshot>;
+} {
+  if (!existsSync(SNAPSHOT_FILE)) return { version: undefined, snapshots: {} };
+  const {
+    _about: _a,
+    _feasim_version: version,
+    ...snapshots
+  } = JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8"));
+  return { version, snapshots };
 }
 
-export function saveSnapshots(snapshots: Record<string, Snapshot>) {
+function saveSnapshots(snapshots: Record<string, Snapshot>) {
   const about =
-    "Saved feasim API responses; see src/lib/feasim/snapshot-cases.ts. Written by `bun run snapshot:feasim` — don't edit by hand.";
+    "Saved feasim API responses; see src/lib/feasim/snapshot-cases.ts. Refreshed by the snapshot test after a feasim bump, or by `bun run snapshot:feasim` — don't edit by hand.";
   mkdirSync(dirname(SNAPSHOT_FILE), { recursive: true });
   writeFileSync(
     SNAPSHOT_FILE,
-    `${JSON.stringify({ _about: about, ...snapshots }, null, 2)}\n`,
+    `${JSON.stringify({ _about: about, _feasim_version: FEASIM_VERSION, ...snapshots }, null, 2)}\n`,
   );
+}
+
+/** A value short enough for one line of the summary. */
+const short = (v: unknown) => {
+  const s = v === undefined ? "(none)" : JSON.stringify(v);
+  return s.length > 40 ? `${s.slice(0, 37)}…` : s;
+};
+
+/** How far a number moved: "+3", "−0.004 (−6.2%)". Empty for non-numbers. */
+function delta(saved: unknown, current: unknown) {
+  if (typeof saved !== "number" || typeof current !== "number") return "";
+  const sign = (v: number) => (v < 0 ? "−" : "+");
+  const d = current - saved;
+  const abs = `${sign(d)}${Number(Math.abs(d).toPrecision(4))}`;
+  if (!saved) return abs;
+  const pct = (d / Math.abs(saved)) * 100;
+  return `${abs} (${sign(pct)}${Number(Math.abs(pct).toFixed(1))}%)`;
+}
+
+/** Changed fields listed per snapshot; the rest are counted. */
+const SHOWN = 8;
+
+/**
+ * Take every snapshot, save them stamped with the installed feasim version,
+ * and describe what changed from the saved ones: which responses, which
+ * fields, by how much, and why (a feasim bump or the API's own code).
+ * Callers stub the API-key lookup first.
+ */
+export async function refreshSnapshots(): Promise<string> {
+  const { version, snapshots: saved } = loadSnapshots();
+  const next: Record<string, Snapshot> = {};
+  const changed: string[] = [];
+  const added: string[] = [];
+  const blocks: string[] = [];
+
+  for (const c of SNAPSHOT_CASES) {
+    next[c.name] = await takeSnapshot(c);
+    const request = `GET ${next[c.name].request}`;
+    if (!saved[c.name]) {
+      added.push(c.name);
+      blocks.push(`+ ${c.name}  (new)\n    ${request}`);
+      continue;
+    }
+    const changes = diffJson(saved[c.name], next[c.name]);
+    if (!changes.length) continue;
+    changed.push(c.name);
+    const fields = changes.map((ch) => ({
+      ...ch,
+      path: ch.path.replace(/^body\./, ""),
+    }));
+    const width = Math.max(...fields.slice(0, SHOWN).map((f) => f.path.length));
+    const rows = fields
+      .slice(0, SHOWN)
+      .map((f) =>
+        `    ${f.path.padEnd(width)}  ${short(f.saved)} → ${short(f.current)}  ${delta(f.saved, f.current)}`.trimEnd(),
+      );
+    if (fields.length > SHOWN)
+      rows.push(`    … and ${fields.length - SHOWN} more fields`);
+    blocks.push(
+      `~ ${c.name}  (${fields.length} field${fields.length === 1 ? "" : "s"})\n    ${request}\n${rows.join("\n")}`,
+    );
+  }
+  const removed = Object.keys(saved).filter((name) => !next[name]);
+  for (const name of removed) blocks.push(`- ${name}  (no longer a case)`);
+
+  saveSnapshots(next);
+
+  const file = relative(process.cwd(), SNAPSHOT_FILE);
+  const bumped = version !== FEASIM_VERSION;
+  const unchanged = SNAPSHOT_CASES.length - changed.length - added.length;
+  const header = [
+    `API snapshots, feasim ${FEASIM_VERSION}${bumped ? ` (were taken at ${version ?? "no version"})` : ""}`,
+    file,
+    "",
+    `${SNAPSHOT_CASES.length} responses: ${changed.length} changed, ${added.length} new, ${removed.length} removed, ${unchanged} unchanged`,
+  ];
+  if (!blocks.length)
+    return [
+      ...header,
+      bumped
+        ? `\nNo response changed with feasim ${FEASIM_VERSION}; the file is restamped. Commit it with the bump.`
+        : "\nEvery response matches the saved snapshots; nothing to commit.",
+    ].join("\n");
+
+  const why = bumped
+    ? `These come with feasim ${version ?? "(none)"} → ${FEASIM_VERSION}: check they're changes the model meant to make.`
+    : "feasim hasn't changed, so these come from the API's own code: check each is intended.";
+  return [
+    ...header,
+    "",
+    ...blocks.flatMap((b) => [b, ""]),
+    why,
+    `Saved. Review with \`git diff ${file}\` and commit it with the change that caused it.`,
+  ].join("\n");
 }
 
 export type Change = { path: string; saved: unknown; current: unknown };

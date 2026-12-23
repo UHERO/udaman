@@ -1,28 +1,42 @@
 import type { NextRequest } from "next/server";
 import {
   calcParcel,
+  calcSingle,
+  calculatorEnvelopeOpts,
+  calculatorInputs,
+  calculatorParcel,
+  DEFAULT_INPUTS,
+  ENVELOPE_STATUS_INFO,
   equityMultipleLevel,
+  InvalidInputError,
   irrLevel,
+  OUTPUT_FIELD_NAMES,
   overallLevel,
+  parcelInputs,
   pathwayEnvelope,
   rlvLevel,
   rlvRatio,
   rocLevel,
+  VERDICT_THRESHOLDS,
+  type EnvelopeStatus,
   type ParcelOutput,
   type ProgramId,
+  type SliderInputs,
 } from "@uhero/feasim";
 
 import { authenticate } from "./auth";
 import {
   FEASIM_VERSION,
+  LEVERS,
   leversFor,
   ParamError,
   parseFeasimQuery,
   parsePathway,
+  parseProgram,
   parsePrograms,
   PROGRAMS,
+  TOD_TIERS,
   type FeasimMode,
-  type Levers,
   type ParsedRequest,
 } from "./params";
 
@@ -32,73 +46,126 @@ export const MODEL = {
 } as const;
 
 /**
- * One pathway's result: envelope, verdict and pro forma. Both modes run
- * calcParcel — the calculator's inputs are calcParcel's for a hypothetical
- * lot under the calculator's assumptions (see FeasimMode), which the tests
- * check against feasim's own calculator fixtures.
+ * The model inputs a pathway runs on: in gauge mode parcelInputs on the
+ * caller's parcel (what calcParcel runs), in calculator mode feasim's
+ * calculatorInputs (what the calculator page runs).
  */
-export function runPathway(program: ProgramId, req: ParsedRequest) {
-  const levers = calculatorHeight(program, req, leversFor(program, req.levers));
-  const result = calcParcel(program, req.parcel, levers, req.opts);
-  // the envelope the model ran: the pathway's, with any height_limit or
-  // max_far lever on top, as parcelInputs applies them
-  const envelope = pathwayEnvelope(program, req.parcel, req.opts);
-  if (levers.height_limit !== undefined)
-    envelope.height_limit = levers.height_limit;
-  if (levers.max_far !== undefined) envelope.max_far = levers.max_far;
+function modelInputs(program: ProgramId, req: ParsedRequest): SliderInputs {
+  const levers = leversFor(program, req.levers);
+  return req.calculator
+    ? calculatorInputs(program, req.calculator.lot, levers, req.calculator.tod)
+    : parcelInputs(program, req.parcel, levers, req.opts);
+}
+
+/**
+ * Envelope statuses that get no verdict: those feasim leaves out of totals
+ * (ENVELOPE_STATUS_INFO, counted: false), where nothing is built — the
+ * pathway doesn't apply to the lot (not_applicable) or the parcel has no
+ * height to model (not_modeled) — so the metrics would only score zeros.
+ * `verdict` is null.
+ */
+export const NO_VERDICT_STATUSES = (
+  Object.entries(ENVELOPE_STATUS_INFO) as [
+    EnvelopeStatus,
+    { counted: boolean },
+  ][]
+)
+  .filter(([, info]) => !info.counted)
+  .map(([status]) => status);
+
+/**
+ * The verdict's metrics: each of feasim's VERDICT_THRESHOLDS, with the
+ * response field the API reports it as and feasim's function scoring it.
+ * Keyed by the thresholds, so a metric feasim adds fails the typecheck
+ * until it's here.
+ */
+export const VERDICT_METRICS = {
+  roc: { field: "return_on_cost", level: rocLevel },
+  rlv: { field: "residual_land_value", level: rlvLevel },
+  equity_multiple: { field: "equity_multiple", level: equityMultipleLevel },
+  irr: { field: "levered_irr", level: irrLevel },
+} as const satisfies Record<
+  keyof typeof VERDICT_THRESHOLDS,
+  { field: string; level: (r: ParcelOutput) => unknown }
+>;
+
+/** The verdict on a result, or null where its envelope gets none. */
+export function verdictFor(
+  result: ParcelOutput,
+  status: EnvelopeStatus | undefined,
+) {
+  if (status && NO_VERDICT_STATUSES.includes(status)) return null;
   return {
-    program,
-    levers,
-    envelope,
-    verdict: {
-      overall: overallLevel(result),
-      return_on_cost: rocLevel(result),
-      residual_land_value: rlvLevel(result),
-      rlv_ratio: rlvRatio(result),
-      equity_multiple: equityMultipleLevel(result),
-      levered_irr: irrLevel(result),
-    },
-    result: selectFields(result, req.fields),
+    overall: overallLevel(result),
+    ...Object.fromEntries(
+      Object.values(VERDICT_METRICS).map((m) => [m.field, m.level(result)]),
+    ),
+    rlv_ratio: rlvRatio(result),
   };
 }
 
 /**
- * The calculator's height slider is the project's height limit, used as
- * given — Bill 7's included, past its 60 ft statutory cap, which the gauge
- * applies to real parcels. Only TOD reads it as the zoned base height that
- * the permit tier raises. So in calculator mode, outside TOD, `height`
- * becomes the height_limit lever unless one is given.
+ * One pathway's result: envelope, verdict and pro forma. Gauge mode runs
+ * calcParcel, as the Citywide View does; calculator mode runs calcSingle on
+ * calculatorInputs, as the Project View does. The tests check both against
+ * feasim's own fixtures.
  */
-function calculatorHeight(
-  program: ProgramId,
-  req: ParsedRequest,
-  levers: Levers,
-): Levers {
-  if (req.mode !== "calculator" || program === "tod") return levers;
-  if (req.parcel.height <= 0 || levers.height_limit !== undefined)
-    return levers;
-  return { ...levers, height_limit: req.parcel.height };
+export function runPathway(program: ProgramId, req: ParsedRequest) {
+  const levers = leversFor(program, req.levers);
+  const inputs = modelInputs(program, req);
+  const result = req.calculator
+    ? calcSingle(inputs)
+    : calcParcel(program, req.parcel, levers, req.opts);
+  const { parcel, opts } = req.calculator
+    ? {
+        parcel: calculatorParcel(
+          program,
+          req.calculator.lot,
+          req.calculator.tod,
+        ),
+        opts: calculatorEnvelopeOpts(program, req.calculator.tod),
+      }
+    : req;
+  // the envelope the model ran: the pathway's, with the height limit and
+  // FAR the inputs carry (a lever, or the calculator's height, on top)
+  const envelope = {
+    ...pathwayEnvelope(program, parcel, opts),
+    height_limit: inputs.height_limit,
+    max_far: inputs.max_far,
+  };
+  return {
+    program,
+    levers,
+    envelope,
+    verdict: verdictFor(result, envelope.status),
+    result: selectFields(result, req.fields),
+  };
 }
 
+/** Only the requested result fields, checked against feasim's list. */
 function selectFields(result: ParcelOutput, fields?: string[]) {
   if (!fields) return result;
-  const unknown = fields.filter((f) => !(f in result));
+  const names = OUTPUT_FIELD_NAMES as string[];
+  const unknown = fields.filter((f) => !names.includes(f));
   if (unknown.length) {
     throw new ParamError(
       unknown.map((f) => `fields: "${f}" is not a result field`),
     );
   }
   const all = result as unknown as Record<string, unknown>;
-  return Object.fromEntries(fields.map((f) => [f, all[f]]));
+  return Object.fromEntries(fields.map((f) => [f, all[f] ?? null]));
 }
 
 /**
  * Public reference responses (/defaults) are the
  * same for everyone: cacheable anywhere and readable from any origin.
  */
+/** How long responses may be cached, seconds. */
+export const CACHE_MAX_AGE = 3600;
+
 const PUBLIC_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Cache-Control": "public, max-age=3600",
+  "Cache-Control": `public, max-age=${CACHE_MAX_AGE}`,
 };
 
 /**
@@ -106,7 +173,7 @@ const PUBLIC_HEADERS = {
  * served per API key: the client may cache them, a shared cache may not.
  * CORS comes from the key's application (see auth.ts).
  */
-const KEYED_HEADERS = { "Cache-Control": "private, max-age=3600" };
+const KEYED_HEADERS = { "Cache-Control": `private, max-age=${CACHE_MAX_AGE}` };
 
 /**
  * JSON response; non-finite numbers (e.g. an undefined IRR) become null.
@@ -123,31 +190,63 @@ function json(body: unknown, status = 200, keyed?: Record<string, string>) {
   return Response.json(body, { status, headers });
 }
 
-/** Run a handler, mapping ParamError to a 400 with every issue listed. */
+/**
+ * Run a handler, mapping ParamError to a 400 with every issue listed. The
+ * model's own InvalidInputError is a 400 too: parseFeasimQuery should catch
+ * everything first, but if a feasim release tightens a rule, the caller gets
+ * the model's reason rather than a 500. Its fields are prefixed with the
+ * calcParcel argument ("levers.land_cost"); the prefix is dropped to match
+ * the query parameter names.
+ */
 export function handle(fn: () => unknown, keyed?: Record<string, string>) {
   try {
     return json(fn(), 200, keyed);
   } catch (err) {
-    if (err instanceof ParamError) {
-      return json(
-        { error: "Invalid parameters", issues: err.issues },
-        400,
-        keyed,
-      );
-    }
+    const issues =
+      err instanceof ParamError
+        ? err.issues
+        : err instanceof InvalidInputError
+          ? err.errors.map(
+              ({ field, message }) =>
+                `${field.replace(/^(parcel|levers|opts)\./, "") || "input"}: ${message}`,
+            )
+          : null;
+    if (issues)
+      return json({ error: "Invalid parameters", issues }, 400, keyed);
     throw err;
   }
 }
 
-function echo(req: ParsedRequest) {
+/**
+ * The /defaults body: each pathway's default inputs (only `program`'s, if
+ * given) and the lever catalog. Public; needs no key.
+ */
+export function defaultsResponse(params: URLSearchParams) {
+  const defaults = params.has("program")
+    ? (() => {
+        const program = parseProgram(params);
+        return { [program]: DEFAULT_INPUTS[program] };
+      })()
+    : DEFAULT_INPUTS;
+  return {
+    model: MODEL,
+    programs: PROGRAMS,
+    tod_tiers: TOD_TIERS,
+    defaults,
+    levers: LEVERS,
+  };
+}
+
+/** What the caller asked for, as the API read it. */
+export function echo(req: ParsedRequest) {
   return {
     model: MODEL,
     mode: req.mode,
     parcel: req.parcel,
     tier: req.tier ?? null,
+    density_bonus: req.opts.density_bonus ?? null,
   };
 }
-
 type PathwayContext = { params: Promise<{ pathway: string }> };
 
 /**
