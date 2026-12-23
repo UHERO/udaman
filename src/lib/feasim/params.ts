@@ -27,6 +27,8 @@ import {
   type TodEnvelopeOpts,
 } from "@uhero/feasim";
 
+import { BadRequestError } from "@/lib/errors";
+
 import pkg from "../../../package.json";
 
 /**
@@ -311,10 +313,10 @@ export const TOD_OPTIONS: Record<string, ModeSpec> = Object.fromEntries(
 
 // ── Errors ────────────────────────────────────────────────────────────
 
-export class ParamError extends Error {
+/** A request's parameter problems, all of them: a 400 listing each. */
+export class ParamError extends BadRequestError {
   constructor(public readonly issues: string[]) {
-    super(issues.join("; "));
-    this.name = "ParamError";
+    super(issues.join("; "), { issues });
   }
 }
 
