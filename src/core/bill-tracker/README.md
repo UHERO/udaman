@@ -4,9 +4,6 @@ Follows Hawaii State Legislature bills that mention UHERO, the University,
 task forces, working groups and the Maui wildfire studies. Ported from UHU
 (`uhu/app/(main)/bill-tracker`, `actions/bills.tsx`, `/api/cron`).
 
-- **Page:** `/bill-tracker` (rail icon "Bills"). Admin/dev by manifest;
-  UHERO `internal` users through `role_permissions` (`bill-tracker`
-  create/read/update), editable on the admin Permissions page.
 - **Daily sync:** the `bill-tracker.sync` job, 7:30 AM HST on the production
   worker (`src/core/workers/scheduler.ts`). It searches LegiScan's current
   Hawaii session for `DEFAULT_QUERY`, adds new matches, refreshes every
@@ -51,7 +48,7 @@ scheduled run doesn't text a backlog.
    Legislature's calendar (capitol.hawaii.gov → Session Calendar) and clear
    `provisional` once they're confirmed. The page shows the first session
    that hasn't adjourned yet.
-2. Nothing else: LegiScan's search and master list follow the current
+2. LegiScan's search and master list follow the current
    session on their own.
 
 At a rollover LegiScan opens the new session's master list (empty) while
@@ -59,15 +56,3 @@ search still returns the old session's bills. The sync then keeps stored
 statuses and looks up new bills' statuses with `getBill` instead of
 resetting them to "Pre-filed". Bills carry over only into even years, so the
 page offers the "carried over" filter only then.
-
-## Differences from UHU
-
-- No SSE stream: the page shows bills added/updated in the last 24 hours
-  from the table (the worker and web server are separate processes).
-- Hand-tracked bills are refreshed too (UHU only refreshed default-query hits).
-- Search queries are URL-encoded (UHU sent `+"term"` as a space).
-- Long digests are split under Twilio's 1600-character limit.
-- "Active" means an action since the most recent passed deadline (UHU
-  compared against the next deadline, so it was always empty).
-- Search shows the top 50 hits by relevance (LegiScan's first page), as UHU
-  did; the page says when there are more.
