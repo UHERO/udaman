@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { SuperTableData } from "@catalog/types/data-list-table";
@@ -24,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 import { Sparkline } from "./sparkline";
 import {
@@ -90,20 +91,6 @@ function colorClass(value: number | null | undefined): string {
 }
 
 // ─── Debounce hook ──────────────────────────────────────────────────
-
-function useDebouncedValue<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState(value);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    timerRef.current = setTimeout(() => setDebounced(value), delay);
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [value, delay]);
-
-  return debounced;
-}
 
 // ─── 3-line cell component ──────────────────────────────────────────
 

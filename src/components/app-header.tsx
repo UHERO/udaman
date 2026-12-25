@@ -4,7 +4,8 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
 /**
- * The bar every app shell (udaman, admin, hhdb, docs, comms, data-registry)
+ * The bar every app shell (udaman, admin, hhdb, docs, comms, data-registry,
+ * bill-tracker)
  * puts at the top of `SidebarInset`: sidebar toggle, breadcrumb, and an
  * optional actions slot on the right.
  *
