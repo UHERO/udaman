@@ -90,6 +90,18 @@ export async function registerSchedules(): Promise<void> {
   );
   log.info("Registered schedule: kauai-export (Saturday 1:00 PM HST)");
 
+  // ─── Bill Tracker ───────────────────────────────────────────────────
+
+  // LegiScan sync + SMS digest of the previous day's bill actions — daily
+  // 7:30 AM HST. No-ops (and texts nobody) when nothing changed, so it can
+  // run year-round; LegiScan follows the current session on its own.
+  await defaultQueue.upsertJobScheduler(
+    "scheduled:bill-tracker-sync",
+    { pattern: "30 7 * * *", tz },
+    { name: JobName.BILL_TRACKER_SYNC, data: {} },
+  );
+  log.info("Registered schedule: bill-tracker-sync (daily 7:30 AM HST)");
+
   // ─── Ops (docs/2026-11-13-ops-agent-design.md) ─────────────────────
 
   // Daily ops pass — 5:00 AM HST: detectors, re-check the proposals waiting

@@ -28,6 +28,7 @@
     "databook": "bun run src/core/workers/databook-cli.ts",
     "ingest": "bun run src/core/workers/ingest-cli.ts",
     "ops": "bun run src/core/workers/ops-cli.ts",
+    "bills": "bun run src/core/workers/bill-tracker-cli.ts",
     "ops-agent": "bun run src/core/ops-agent/runner.ts"
   },
   "dependencies": {

@@ -35,6 +35,7 @@ export const JobName = {
   UNIVERSE_PURGE: "universe.purge",
   OPS_RECONCILE: "ops.reconcile",
   OPS_APPLY_PROPOSAL: "ops.apply-proposal",
+  BILL_TRACKER_SYNC: "bill-tracker.sync",
 } as const;
 
 export type JobNameValue = (typeof JobName)[keyof typeof JobName];
@@ -192,6 +193,12 @@ export type OpsReconcileJobData = {
 
 export type OpsApplyProposalJobData = {
   proposalId: number;
+};
+
+/** Daily LegiScan sync + SMS digest (src/core/bill-tracker/sync.ts). */
+export type BillTrackerSyncJobData = {
+  /** Update the DB but don't text subscribers */
+  noSms?: boolean;
 };
 
 // ─── Queue instances ─────────────────────────────────────────────────

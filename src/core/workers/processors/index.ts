@@ -11,6 +11,7 @@ import { JobName } from "../queues";
 import { processAdminAction } from "./admin-action";
 import { processApiDvwReload } from "./api-dvw-reload";
 import { processBatchReload } from "./batch-reload";
+import { processBillTrackerSync } from "./bill-tracker-sync";
 import {
   processClipboardAction,
   processClipboardLoaderReload,
@@ -145,4 +146,6 @@ export const processors: Record<string, Processor> = {
   // few loaders/series and queues reloads (which take their own path).
   [JobName.OPS_RECONCILE]: processOpsReconcile,
   [JobName.OPS_APPLY_PROPOSAL]: processOpsApplyProposal,
+  // Bill Tracker: LegiScan API plus a few tracked_bills writes.
+  [JobName.BILL_TRACKER_SYNC]: processBillTrackerSync,
 };
