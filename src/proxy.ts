@@ -77,7 +77,14 @@ function dataPortalRedirect(request: NextRequest): NextResponse | null {
 }
 
 /** Top-level routes that live outside /udaman/{universe} */
-const TOP_LEVEL_APPS = ["/admin", "/hhdb", "/docs", "/comms", "/data-registry"];
+const TOP_LEVEL_APPS = [
+  "/admin",
+  "/hhdb",
+  "/docs",
+  "/comms",
+  "/data-registry",
+  "/bill-tracker",
+];
 
 /**
  * Extract the app name from the request Host header.
@@ -250,7 +257,7 @@ export async function proxy(request: NextRequest) {
         return dataPortalRedirect(request) ?? NextResponse.next();
       }
 
-      // Top-level app routes (/admin, /hhdb, /docs, /comms, /data-registry) — rewrite directly
+      // Top-level app routes (/admin, /hhdb, /docs, /comms, /data-registry, /bill-tracker) — rewrite directly
       const isTopLevel = TOP_LEVEL_APPS.some((p) => pathname.startsWith(p));
 
       if (isTopLevel) {
@@ -344,6 +351,7 @@ export async function proxy(request: NextRequest) {
     "/docs",
     "/comms",
     "/data-registry",
+    "/bill-tracker",
   ];
   const isProtected = protectedPrefixes.some(
     (p) => pathname.startsWith(p) && pathname !== "/udaman",
@@ -357,7 +365,7 @@ export async function proxy(request: NextRequest) {
     return redirectToLogin(request, "/udaman");
   }
 
-  // Top-level routes: /admin, /hhdb, /docs, /comms, /data-registry
+  // Top-level routes: /admin, /hhdb, /docs, /comms, /data-registry, /bill-tracker
   const isTopLevel = TOP_LEVEL_APPS.some((p) => pathname.startsWith(p));
   if (isTopLevel) {
     const token = await readToken(request);

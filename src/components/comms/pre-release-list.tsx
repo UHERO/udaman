@@ -7,9 +7,6 @@ import type { ApprovalJSON } from "@catalog/models/approval";
 import { reviewDeadlineStatus } from "@catalog/models/approval";
 import type { ApprovalReviewJSON } from "@catalog/models/approval-review";
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -30,6 +27,7 @@ import {
   setApprovalSuperReviewed,
 } from "@/actions/approvals";
 import { ApprovalStatusBadges } from "@/components/comms/approval-status";
+import { SortButton } from "@/components/sort-button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -133,36 +131,6 @@ function sortApprovals(list: ApprovalJSON[], sort: Sort): ApprovalJSON[] {
       ? compareBy(x, y, sort.key, sort.dir === "asc" ? 1 : -1) ||
         byDeadline(x, y)
       : byDeadline(x, y),
-  );
-}
-
-function SortHeader({
-  label,
-  sortKey,
-  sort,
-  onSort,
-}: {
-  label: string;
-  sortKey: SortKey;
-  sort: Sort;
-  onSort: (key: SortKey) => void;
-}) {
-  const dir = sort?.key === sortKey ? sort.dir : null;
-  return (
-    <button
-      type="button"
-      className="flex cursor-pointer items-center gap-1 select-none"
-      onClick={() => onSort(sortKey)}
-    >
-      {label}
-      {dir === "asc" ? (
-        <ArrowUp className="size-3" />
-      ) : dir === "desc" ? (
-        <ArrowDown className="size-3" />
-      ) : (
-        <ArrowUpDown className="text-muted-foreground size-3" />
-      )}
-    </button>
   );
 }
 
@@ -317,7 +285,7 @@ export function PreReleaseList({
           <TableRow>
             <TableHead className="w-8" />
             <TableHead aria-sort={ariaSort("name")}>
-              <SortHeader
+              <SortButton
                 label="Title"
                 sortKey="name"
                 sort={sort}
@@ -354,7 +322,7 @@ export function PreReleaseList({
               </Select>
             </TableHead>
             <TableHead aria-sort={ariaSort("reviewByDate")}>
-              <SortHeader
+              <SortButton
                 label="Review by"
                 sortKey="reviewByDate"
                 sort={sort}
@@ -362,7 +330,7 @@ export function PreReleaseList({
               />
             </TableHead>
             <TableHead aria-sort={ariaSort("targetReleaseDate")}>
-              <SortHeader
+              <SortButton
                 label="Target release"
                 sortKey="targetReleaseDate"
                 sort={sort}
@@ -370,7 +338,7 @@ export function PreReleaseList({
               />
             </TableHead>
             <TableHead aria-sort={ariaSort("status")}>
-              <SortHeader
+              <SortButton
                 label="Status"
                 sortKey="status"
                 sort={sort}
@@ -378,7 +346,7 @@ export function PreReleaseList({
               />
             </TableHead>
             <TableHead aria-sort={ariaSort("createdAt")}>
-              <SortHeader
+              <SortButton
                 label="Submitted"
                 sortKey="createdAt"
                 sort={sort}

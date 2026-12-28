@@ -20,6 +20,7 @@ import {
   Globe,
   House,
   KeyRound,
+  Landmark,
   Library,
   LogOut,
   Mail,
@@ -97,6 +98,11 @@ const MODE_BRANDING: Record<
     title: "Data Registry",
     subtitle: "Data Sources",
   },
+  "bill-tracker": {
+    icon: Landmark,
+    title: "Bill Tracker",
+    subtitle: "Hawaii Legislature",
+  },
 };
 
 /**
@@ -121,6 +127,12 @@ const RAIL_ITEMS = [
     icon: Library,
     href: "/data-registry",
     match: "/data-registry",
+  },
+  {
+    label: "Bills",
+    icon: Landmark,
+    href: "/bill-tracker",
+    match: "/bill-tracker",
   },
 ] as const;
 
@@ -176,7 +188,14 @@ export function AppSidebar({
     universe: string;
   };
   universes?: { name: string; description: string | null }[];
-  mode?: "udaman" | "admin" | "hhdb" | "docs" | "comms" | "data-registry";
+  mode?:
+    | "udaman"
+    | "admin"
+    | "hhdb"
+    | "docs"
+    | "comms"
+    | "data-registry"
+    | "bill-tracker";
   /**
    * Resources this user may read, resolved server-side from role_permissions
    * and unioned with the manifest's hardcoded roles. Omit and access falls
@@ -233,7 +252,7 @@ export function AppSidebar({
     if (mode === "docs") return DOCS_NAV_ITEMS;
     if (mode === "comms") return COMMS_NAV_ITEMS;
     // Data Registry has no nav items — the page renders a description instead.
-    if (mode === "data-registry") return [];
+    if (mode === "data-registry" || mode === "bill-tracker") return [];
     return sidebarRoutes.map((entry) => ({
       title: entry.label,
       url: prefixUrl(entry.href ?? entry.path, universe),
@@ -394,6 +413,12 @@ export function AppSidebar({
           ) : mode === "data-registry" ? (
             <div className="text-muted-foreground px-4 py-3 text-xs leading-relaxed">
               A catalog of upstream UHERO data sources
+            </div>
+          ) : mode === "bill-tracker" ? (
+            <div className="text-muted-foreground px-4 py-3 text-xs leading-relaxed">
+              Hawaii State Legislature bills that mention UHERO, the University,
+              task forces and working groups, refreshed from LegiScan every
+              morning.
             </div>
           ) : (
             <NavMain items={navMain} label={branding?.title ?? "UDAMAN"} />

@@ -7,6 +7,7 @@ import {
   type AdminActionJobData,
   type ApiDvwReloadJobData,
   type BatchReloadJobData,
+  type BillTrackerSyncJobData,
   type ClipboardActionJobData,
   type ClipboardLoaderReloadJobData,
   type DbedtUploadJobData,
@@ -144,6 +145,10 @@ export function enqueueIngestExtract(data: IngestExtractJobData) {
 
 export function enqueueKauaiExport() {
   return defaultQueue.add(JobName.KAUAI_EXPORT, {});
+}
+
+export function enqueueBillTrackerSync(data: BillTrackerSyncJobData = {}) {
+  return addOnce(JobName.BILL_TRACKER_SYNC, "bill-tracker-sync", data);
 }
 
 export function enqueueClipboardAction(data: ClipboardActionJobData) {

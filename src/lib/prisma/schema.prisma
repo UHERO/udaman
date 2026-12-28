@@ -739,6 +739,7 @@ model users {
   accounts               accounts[]
   sessions               sessions[]
   DataRegistry           DataRegistry[]
+  bill_tracker_subscriber bill_tracker_subscribers?
 
   @@index([universe], map: "index_users_on_universe")
 }
@@ -1066,6 +1067,43 @@ model DataRegistry {
 
   @@index([author_id], map: "idx_data_registry_author_id")
   @@map("data_registry")
+}
+
+/// Hawaii State Legislature bills followed by the Bill Tracker
+/// (src/core/bill-tracker). Keyed by LegiScan's bill_id; refreshed daily by
+/// the bill-tracker.sync job. DATETIMEs are HST wall-clock (NOW()).
+model tracked_bills {
+  bill_id          Int       @id
+  bill_number      String    @db.VarChar(50)
+  change_hash      String    @db.VarChar(255)
+  title            String?   @db.Text
+  status           String?   @db.VarChar(64)
+  last_action      String?   @db.Text
+  /// LegiScan "YYYY-MM-DD", kept as text (a calendar date, no time zone)
+  last_action_date String?   @db.VarChar(10)
+  relevance        Int?
+  state            String?   @db.VarChar(10)
+  url              String?   @db.Text
+  text_url         String?   @db.Text
+  research_url     String?   @db.Text
+  /// search: matched the default query; manual: a user tracked it
+  source           String    @default("search") @db.VarChar(16)
+  added_by         Int?
+  created_at       DateTime  @default(now()) @db.DateTime(0)
+  updated_at       DateTime? @db.DateTime(0)
+
+  @@index([last_action_date], map: "idx_tracked_bills_last_action_date")
+  @@index([updated_at], map: "idx_tracked_bills_updated_at")
+}
+
+/// Users who get the Bill Tracker's daily SMS digest.
+model bill_tracker_subscribers {
+  user_id     Int      @id
+  phone       String   @db.VarChar(20)
+  sms_enabled Boolean  @default(false)
+  created_at  DateTime @default(now()) @db.DateTime(0)
+  updated_at  DateTime @default(now()) @db.DateTime(0)
+  user        users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "fk_bill_tracker_subscribers_user")
 }
 
 enum users_role {

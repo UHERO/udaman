@@ -19,6 +19,7 @@ import {
   ClipboardList,
   DatabaseZap,
   FileSpreadsheet,
+  Landmark,
   Library,
   LineChart,
   Megaphone,
@@ -261,6 +262,17 @@ export const ROUTES: RouteEntry[] = [
     roles: ["fellow", ...FULL_ACCESS_ROLES],
     location: "rail",
   },
+  {
+    // UHERO staff (internal) get this through role_permissions
+    // (bill-tracker.read), seeded by the create_bill_tracker migration.
+    label: "Bill Tracker",
+    resource: "bill-tracker",
+    path: "/bill-tracker",
+    icon: Landmark,
+    roles: FULL_ACCESS_ROLES,
+    universes: ["UHERO"],
+    location: "rail",
+  },
 ];
 
 /**
@@ -395,6 +407,10 @@ export function getVisibleChildren(
  * the URL (current context), not the user's session universe. This lets a
  * UHERO dev user who has switched to HHF see HHF-scoped routes.
  */
+const RAIL_PREFIXES: readonly string[] = ROUTES.filter(
+  (r) => r.location === "rail",
+).map((r) => r.path);
+
 export function isRouteAllowed(
   userRole: string,
   userUniverse: string,
@@ -402,14 +418,8 @@ export function isRouteAllowed(
   readable?: ReadableResources,
 ): boolean {
   // ── Top-level routes: /admin/..., /hhdb/..., /docs/... ──
-  const topLevelPrefixes = [
-    "/admin",
-    "/hhdb",
-    "/docs",
-    "/comms",
-    "/data-registry",
-  ];
-  for (const prefix of topLevelPrefixes) {
+  // Every rail entry, so a new rail app can't fall through to "allow".
+  for (const prefix of RAIL_PREFIXES) {
     if (pathname === prefix || pathname.startsWith(prefix + "/")) {
       for (const entry of ROUTES) {
         if (entry.path !== prefix) continue;

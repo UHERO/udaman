@@ -100,6 +100,14 @@ export function enforceAccessPolicy(
     // Otherwise fall through to general check
   }
 
+  // Bill Tracker: UHERO staff search, track bills, and manage their own SMS
+  // settings (scoped to the signed-in user in the action), so writes can't
+  // require admin+. Gate 2 (role_permissions) decides which actions.
+  if (resource === "bill-tracker") {
+    if (isInternalUser(role, universe)) return; // allowed
+    // Otherwise fall through to general check
+  }
+
   // Export CSV: fsonly can download CSVs
   if (resource === "export") {
     if (isFsonly(role) && action === "csv-download") return; // allowed

@@ -291,6 +291,20 @@ describe("permission-driven access", () => {
     }
   });
 
+  test("UHERO staff reach the Bill Tracker through its read grant", () => {
+    const grant = new Set(["bill-tracker"]);
+    expect(isRouteAllowed("internal", "UHERO", "/bill-tracker")).toBe(false);
+    expect(isRouteAllowed("internal", "UHERO", "/bill-tracker", grant)).toBe(
+      true,
+    );
+    expect(isRouteAllowed("admin", "UHERO", "/bill-tracker")).toBe(true);
+    // UHERO-only, whatever the grant says
+    expect(isRouteAllowed("internal", "DBEDT", "/bill-tracker", grant)).toBe(
+      false,
+    );
+    expect(isRouteAllowed("fellow", "UHERO", "/bill-tracker")).toBe(false);
+  });
+
   test("universe scoping is not overridable by a permission grant", () => {
     const hhdb = ROUTES.find((e) => e.resource === "hhdb")!;
     expect(hhdb.universes).toContain("UHERO");
